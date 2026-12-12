@@ -1,0 +1,20 @@
+{
+    "caderno": {
+        "name": "Caderno de anotações",
+        "description": "Páginas escritas à noite, entre um balde e outro. Nomes, datas e uma pergunta sublinhada: quem são os D'Artois?",
+        "type": "clue",
+        "stackable": false
+    },
+    "artigo": {
+        "name": "Artigo datilografado",
+        "description": "Três folhas ainda mornas da máquina da Anne. Sem assinatura: por enquanto.",
+        "type": "clue",
+        "stackable": false
+    },
+    "moeda": {
+        "name": "Moedas",
+        "description": "Alguns pence no bolso do avental.",
+        "type": "item",
+        "stackable": true
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "cena1": {
+        "title": "Capítulo 1 · A redação",
+        "objectives": [
+            { "id": "falar_anne", "text": "Fale com a Anne, que ainda está na redação", "done": { "flag": "falou_anne" } },
+            { "id": "pegar_caderno", "text": "Pegue seu caderno no carrinho de limpeza", "done": { "item": "caderno" } },
+            { "id": "escrever", "text": "Escreva o artigo na máquina da Anne sem o chefe ver", "done": { "item": "artigo" } },
+            { "id": "sair", "text": "Saia da redação pela porta da escada", "done": { "flag": "cena1_concluida" } }
+        ],
+        "onComplete": { "setFlag": "cena1_completa" }
+    }
+}

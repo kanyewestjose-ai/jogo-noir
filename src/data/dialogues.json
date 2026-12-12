@@ -1,0 +1,35 @@
+{
+    "intro": {
+        "start": "i1",
+        "nodes": {
+            "i1": { "speaker": "Geneviève", "text": "Fleet Street, quase meia-noite. A redação dorme, e eu ainda estou com o esfregão na mão.", "next": "i2" },
+            "i2": { "speaker": "Geneviève", "text": "Mas esta noite eu não vim só limpar. O artigo já está pronto na minha cabeça.", "next": "i3" },
+            "i3": { "speaker": "Geneviève", "text": "Só preciso de uma máquina de escrever... e de que o chefe não me veja.", "set": { "viu_intro": true }, "next": null }
+        }
+    },
+    "anne": {
+        "entries": [
+            { "if": { "flag": "anne_distrai" }, "node": "sem_ajuda" },
+            { "if": { "flag": "falou_anne" }, "node": "depois" }
+        ],
+        "start": "a1",
+        "nodes": {
+            "a1": { "speaker": "Anne", "text": "Geneviève! Pensei que você já tinha ido para casa.", "next": "a2" },
+            "a2": { "speaker": "Geneviève", "text": "Ainda não. Preciso da sua mesa por alguns minutos, Anne. Da sua máquina de escrever.", "next": "a3" },
+            "a3": { "speaker": "Anne", "text": "Outra vez o artigo? Se o chefe te pega escrevendo em vez de limpando, nós duas vamos parar na rua.", "next": "a4" },
+            "a4": { "speaker": "Geneviève", "text": "Ele não vai pegar. Eu sei andar por aqui sem fazer barulho.", "next": "a5" },
+            "a5": { "speaker": "Anne", "text": "Ele está fazendo a ronda com aquele lampião. Quando ele vier, fique agachada atrás das mesas da frente ou se esconda atrás do arquivo.", "next": "a6" },
+            "a6": { "speaker": "Anne", "text": "E se apertar, me chame. Sei como prender a atenção dele por um tempo.", "set": { "falou_anne": true }, "next": null },
+            "depois": {
+                "speaker": "Anne",
+                "text": "Rápido, Geneviève. A máquina está esperando.",
+                "choices": [
+                    { "text": "Anne, distraia o chefe para mim.", "next": "d1" },
+                    { "text": "Já vou.", "next": null }
+                ]
+            },
+            "d1": { "speaker": "Anne", "text": "Deixa comigo. Vou levar umas provas para ele revisar. Você terá alguns minutos.", "set": { "anne_distrai": true }, "next": null },
+            "sem_ajuda": { "speaker": "Anne", "text": "Não consigo segurá-lo de novo. Agora é com você.", "next": null }
+        }
+    }
+}
