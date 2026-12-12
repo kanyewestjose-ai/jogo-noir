@@ -6,7 +6,7 @@
 // Uso:
 //   npx http-server . -p 8080            (ou: python3 -m http.server 8080)
 //   CHROME_PATH=/caminho/do/chrome BASE_URL=http://localhost:8080 node tests/e2e/smoke.mjs
-// Opcional: PHASER_LOCAL=/caminho/phaser.esm.min.js serve o Phaser local em vez do CDN.
+// O Phaser 4.3.0 já vem em vendor/phaser (sem CDN). PHASER_LOCAL só é útil para testar outra versão.
 // Opcional: SHOTS=pasta salva capturas de tela.
 import puppeteer from 'puppeteer-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -41,7 +41,7 @@ async function openPage ({ mobile }) {
         const body = await readFile(process.env.PHASER_LOCAL);
         await page.setRequestInterception(true);
         page.on('request', req => {
-            if (req.url().includes('cdn.jsdelivr.net/npm/phaser@')) {
+            if (req.url().includes('cdn.jsdelivr.net/npm/phaser@') || req.url().includes('/vendor/phaser/phaser.esm.min.js')) {
                 req.respond({ status: 200, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body });
             } else { req.continue(); }
         });
