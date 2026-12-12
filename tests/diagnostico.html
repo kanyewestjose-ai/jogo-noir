@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico</title>
+<script type="importmap">
+{ "imports": { "phaser": "https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.esm.min.js" } }
+</script>
+<style>body{background:#111;color:#eee;font:14px monospace;padding:12px} #game{width:640px;height:360px;border:1px solid #555}</style>
+</head>
+<body>
+<h3>Diagnóstico do jogo (mostra o que acontece ao carregar)</h3>
+<pre id="log"></pre>
+<div id="game"></div>
+<script>
+  const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+  window.__log = log;
+  window.addEventListener('error', (e) => log('ERRO: ' + e.message + ' ' + (e.filename||'') + ':' + (e.lineno||'')));
+  window.addEventListener('unhandledrejection', (e) => log('PROMISE: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+  log('navegador: ' + navigator.userAgent);
+  try { const c = document.createElement('canvas'); log('webgl2: ' + !!c.getContext('webgl2') + ' webgl: ' + !!document.createElement('canvas').getContext('webgl')); } catch (e) { log('webgl teste falhou: ' + e); }
+</script>
+<script type="module">
+  const log = window.__log;
+  try {
+    const P = await import('phaser');
+    log('Phaser carregado: ' + (P.default && P.default.VERSION));
+  } catch (e) { log('FALHA ao carregar Phaser: ' + e); }
+  try {
+    await import('../src/main.js' + location.search);
+    log('main.js carregado');
+  } catch (e) { log('FALHA no main.js: ' + (e.stack || e)); }
+  setTimeout(() => {
+    const cv = document.querySelector('#game canvas');
+    log('canvas: ' + (cv ? cv.width + 'x' + cv.height + ' estilo ' + cv.style.width + 'x' + cv.style.height : 'NENHUM'));
+    const g = window.__game;
+    if (g) {
+      log('renderer: ' + (g.renderer && g.renderer.type) + ' (1=canvas 2=webgl)');
+      log('cenas ativas: ' + g.scene.getScenes(true).map(s => s.scene.key).join(', '));
+    } else log('window.__game indisponível (use ?debug=1)');
+    const ov = document.getElementById('error-overlay');
+    if (ov) log('OVERLAY: ' + ov.textContent);
+  }, 8000);
+</script>
+</body>
+</html>
