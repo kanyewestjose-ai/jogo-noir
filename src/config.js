@@ -2,6 +2,7 @@
 //   ?debug=1     mostra corpos de física, FPS e expõe window.__game
 //   ?touch=1     força os controles de toque mesmo no computador
 //   ?quality=low desliga luzes e filtros (aparelhos fracos)
+//   ?canvas=1    desenha sem WebGL (para aparelhos onde a tela fica preta)
 const params = new URLSearchParams(globalThis.location?.search ?? '');
 
 export const GAME_WIDTH = 1280;
@@ -9,6 +10,7 @@ export const GAME_HEIGHT = 720;
 export const DEBUG = params.has('debug');
 export const FORCE_TOUCH = params.has('touch');
 export const LOW_QUALITY = params.get('quality') === 'low';
+export const FORCE_CANVAS = params.has('canvas'); // ?canvas=1 usa o desenho sem WebGL (sem luzes e filtros)
 
 // Câmera lateral: todo mundo pisa na mesma linha do chão.
 export const FLOOR_Y = 660;

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { installErrorOverlay } from './debug/errorOverlay.js';
-import { GAME_WIDTH, GAME_HEIGHT, DEBUG, COLORS } from './config.js';
+import { GAME_WIDTH, GAME_HEIGHT, DEBUG, COLORS, FORCE_CANVAS } from './config.js';
 import { BootScene } from './scenes/BootScene.js';
 import { PreloadScene } from './scenes/PreloadScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
@@ -11,7 +11,7 @@ import { PauseScene } from './scenes/PauseScene.js';
 installErrorOverlay();
 
 const game = new Phaser.Game({
-    type: Phaser.AUTO, // WebGL; desde a 4.3 cai para Canvas se o WebGL falhar
+    type: FORCE_CANVAS ? Phaser.CANVAS : Phaser.AUTO, // WebGL; desde a 4.3 cai para Canvas se o WebGL falhar
     parent: 'game',
     backgroundColor: COLORS.black,
     scale: {
