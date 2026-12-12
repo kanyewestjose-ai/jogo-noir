@@ -32,7 +32,7 @@ Geneviève, que trabalha na limpeza do jornal, quer escrever seu artigo escondid
 
 ## Testar
 
-- Parâmetros de URL: `?debug=1` (física e FPS), `?touch=1` (toque no computador), `?quality=low` (sem luzes e filtros, para aparelhos fracos).
+- Parâmetros de URL: `?debug=1` (física e FPS), `?touch=1` (toque no computador), `?quality=low` (sem luzes e filtros, para aparelhos fracos), `?canvas=1` (desenha sem WebGL, se a tela ficar preta).
 - Testes de lógica no celular: abra `tests/index.html`. O título da aba vira PASSOU ou FALHOU.
 - Testes de lógica no Node: `node tests/run-node.mjs`.
 - Teste de ponta a ponta (precisa de Chrome e puppeteer-core): veja o topo de `tests/e2e/smoke.mjs`.
