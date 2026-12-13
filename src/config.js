@@ -17,6 +17,7 @@ export const FORCE_CANVAS = params.has('canvas'); // ?canvas=1 usa o desenho sem
 // Câmera lateral: todo mundo pisa na mesma linha do chão.
 export const FLOOR_Y = 660;
 export const CHAR_SCALE = 1.15; // escala dos personagens provisórios (quadros de 96x192)
+export const GEN_SCALE = 0.75;  // Geneviève desenhada: 300 px de altura no quadro de 260x330 -> 225 px na tela
 
 export const PLAYER_WALK_SPEED = 170;
 export const PLAYER_RUN_SPEED = 300;

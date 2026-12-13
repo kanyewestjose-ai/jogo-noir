@@ -3,7 +3,7 @@
 Jogo 2D noir original, em preto e branco, com câmera lateral.
 Feito em Phaser 4.3.0 + JavaScript (módulos ES), sem etapa de build. Roda no navegador e é publicado no GitHub Pages.
 
-**Estado atual:** protótipo da **Capítulo 1 · Cena 1: A redação**. Toda a arte é provisória (gerada por código em `src/fx/TextureFactory.js`) e será trocada pelas artes definitivas.
+**Estado atual:** protótipo da **Capítulo 1 · Cena 1: A redação**. A Geneviève já usa a arte desenhada aprovada (`assets/images/genevieve/`). O resto da arte ainda é provisório (gerado por código em `src/fx/TextureFactory.js`) e será trocado pelas artes definitivas.
 
 ## Como jogar no celular
 
@@ -61,4 +61,6 @@ tests/               testes de lógica (navegador e Node) e teste de ponta a pon
 
 ## Trocar a arte provisória pela definitiva
 
-Cada desenho provisório tem uma chave (`gen`, `anne`, `chefe`, `parede`, `mesa_anne`...). Coloque o arquivo definitivo em `assets/images/` e carregue-o em `src/scenes/PreloadScene.js` com a mesma chave. Personagens usam quadros de 96x192, virados para a direita, com os mesmos nomes de quadro (`idle-0`, `walk-0`...).
+Cada desenho provisório tem uma chave (`gen`, `anne`, `chefe`, `parede`, `mesa_anne`...). Coloque o arquivo definitivo em `assets/images/` e carregue-o em `src/scenes/PreloadScene.js` com a mesma chave. Personagens provisórios usam quadros de 96x192, virados para a direita (`idle-0`, `walk-0`...).
+
+A Geneviève desenhada segue o modelo para os próximos personagens: uma faixa PNG por animação em `assets/images/<personagem>/`, quadros de 260x330 com fundo transparente, vista lateral olhando para a direita, pés a 4 px da base. As faixas são carregadas e ligadas às animações (`gen-idle`, `gen-walk`...) em `src/scenes/PreloadScene.js`.

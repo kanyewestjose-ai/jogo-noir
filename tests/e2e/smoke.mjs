@@ -122,6 +122,7 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     check('Teclado move para a direita', mv.vx > 0 && x1 > x0 + 15, `${x0.toFixed(0)} -> ${x1.toFixed(0)}, vx=${mv.vx}`);
     check('Movimento só na horizontal (pé no chão)', mv.vy === 0 && Math.round(mv.y) === 660, `vy=${mv.vy} y=${mv.y}`);
     check('Animação de caminhada toca', mv.anim === 'gen-walk', mv.anim);
+    check('Geneviève usa a arte desenhada', (await ex(page, () => window.__game.scene.getScene('Exploration').player.texture.key)).startsWith('gen-'));
     check('Animação volta para parada', (await ex(page, () => window.__game.scene.getScene('Exploration').player.anims.currentAnim.key)) === 'gen-idle');
     await page.keyboard.down('ArrowLeft'); await sleep(300); await page.keyboard.up('ArrowLeft');
     check('Personagem vira para a esquerda', await ex(page, () => window.__game.scene.getScene('Exploration').player.flipX));
@@ -161,6 +162,9 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     // Pegar o caderno
     await teleport(page, 440);
     await interact(page);
+    await sleep(100);
+    check('Animação de pegar objeto toca', (await ex(page, () => window.__game.scene.getScene('Exploration').player.anims.currentAnim.key)) === 'gen-pickup');
+    await waitFor(page, () => window.__game.registry.get('session').inventory.has('caderno'), null, 8000).catch(() => {});
     check('Caderno vai para o inventário', await ex(page, () => window.__game.registry.get('session').inventory.has('caderno')));
     await page.keyboard.press('KeyI'); await sleep(250);
     check('Inventário lista o caderno', (await ex(page, () => window.__game.scene.getScene('UI').invList.text)).includes('Caderno'));
@@ -218,6 +222,7 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     await teleport(page, 1380);
     await interact(page); await sleep(300);
     check('Começa a escrever na máquina', (await ex(page, () => window.__game.scene.getScene('Exploration').player.state)) === 'writing');
+    check('Mesa provisória some enquanto ela escreve (a arte traz a própria mesa)', await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return s.player.anims.currentAnim.key === 'gen-write' && !s.propImages.mesa_anne.visible; }));
     await sleep(800);
     await shot(page, '08-escrevendo');
     await page.evaluate(() => { window.__game.registry.get('session').state.flags.progresso_artigo = 0.97; });

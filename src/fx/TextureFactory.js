@@ -223,18 +223,10 @@ function sheet (scene, key, spec, frames) {
 const cycle = (prefix, n, extra) => Array.from({ length: n }, (_, i) => [ `${prefix}-${i}`, { phase: (i / n) * Math.PI * 2, ...extra(i) } ]);
 
 function characterSheets (scene) {
-    const GEN = { kind: 'woman', blouse: '#8a8a8a', skirt: '#1c1c1c', hair: '#141414', apron: true, bun: true };
     const ANNE = { kind: 'woman', blouse: '#bdbdbd', skirt: '#3a3a3a', hair: '#5a5a5a', shortHair: true };
     const CHEFE = { kind: 'man', coat: '#161616', hair: '#3c3c3c', belly: 9, mustache: true, glasses: true, lantern: true };
 
-    sheet(scene, 'gen', GEN, [
-        [ 'idle-0', { bob: 0, arm: 'still' } ], [ 'idle-1', { bob: 1, arm: 'still' } ],
-        ...cycle('walk', 8, (i) => ({ stride: 13, bob: (i % 4 === 0) ? 1 : -1 })),
-        ...cycle('run', 6, (i) => ({ stride: 20, bob: (i % 3 === 0) ? 2 : -2 })),
-        [ 'crouch-0', { crouch: true, arm: 'still' } ],
-        ...cycle('crouchwalk', 4, () => ({ crouch: true, stride: 8 })),
-        [ 'write-0', { arm: 'type', armPhase: 0 } ], [ 'write-1', { arm: 'type', armPhase: Math.PI } ]
-    ]);
+    // A Geneviève usa a arte desenhada (assets/images/genevieve, carregada na PreloadScene).
     sheet(scene, 'anne', ANNE, [
         [ 'idle-0', { arm: 'still' } ], [ 'idle-1', { arm: 'still', bob: 1 } ],
         [ 'talk-0', { arm: 'raise' } ], [ 'talk-1', { arm: 'still' } ]
@@ -473,12 +465,6 @@ export function createAnimations (scene) {
             repeat
         });
     };
-    make('gen', 'idle', 2, 2);
-    make('gen', 'walk', 8, 11);
-    make('gen', 'run', 6, 14);
-    make('gen', 'crouch', 1, 1);
-    make('gen', 'crouchwalk', 4, 7);
-    make('gen', 'write', 2, 9);
     make('anne', 'idle', 2, 2);
     make('anne', 'talk', 2, 3);
     make('chefe', 'idle', 2, 2);

@@ -207,7 +207,7 @@ export class ExplorationScene extends Phaser.Scene {
 
         for (const p of L.props || []) {
             if (!p.inspect) { continue; }
-            this.interactions.add({ x: p.x, y: FLOOR_Y, label: 'Examinar', radius: p.radius ?? 110, iconOffset: 260, onInteract: () => say(p.inspect) });
+            this.interactions.add({ x: p.x, y: FLOOR_Y, label: 'Examinar', radius: p.radius ?? 110, iconOffset: 260, onInteract: () => { say(p.inspect); this.player.act('gen-think', 900); } });
         }
 
         for (const c of L.pickups || []) {
@@ -218,11 +218,13 @@ export class ExplorationScene extends Phaser.Scene {
             const target = this.interactions.add({
                 x: c.x, y: FLOOR_Y, label: c.label, iconOffset: 200,
                 onInteract: () => {
-                    this.session.giveItem(c.item);
                     this.interactions.remove(target);
-                    img.destroy();
-                    this.storePlayerPosition();
-                    this.session.save();
+                    this.player.act('gen-pickup', 520, () => {
+                        img.destroy();
+                        this.session.giveItem(c.item);
+                        this.storePlayerPosition();
+                        this.session.save();
+                    });
                 }
             });
         }
@@ -250,7 +252,9 @@ export class ExplorationScene extends Phaser.Scene {
                     if (this.player.state === 'writing') { this._stopWriting(); return; }
                     if (!this.session.check({ flag: 'falou_anne' })) { say('A mesa é da Anne. Melhor falar com ela antes.'); return; }
                     if (!this.session.inventory.has('caderno')) { say('Sem minhas anotações não sai nada. Deixei o caderno no carrinho de limpeza.'); return; }
-                    this.player.startWriting(desk.x - 40);
+                    // A arte de escrever já traz cadeira, mesa e máquina: esconde a mesa provisória da Anne.
+                    this.player.startWriting(desk.x - 25);
+                    this.propImages.mesa_anne?.setVisible(false);
                     em.emit('write:progress', this.session.state.flags.progresso_artigo ?? 0);
                 }
             });
@@ -270,6 +274,7 @@ export class ExplorationScene extends Phaser.Scene {
     // ---------------------------------------------------------------- ações
     _stopWriting () {
         this.player.stopWriting();
+        this.propImages.mesa_anne?.setVisible(true);
         this.session.emitter.emit('write:progress', null);
     }
 
