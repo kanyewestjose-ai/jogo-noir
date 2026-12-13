@@ -62,14 +62,18 @@ export class ExplorationScene extends Phaser.Scene {
         // Câmera lateral: segue só na horizontal, com um pouco de folga.
         const cam = this.cameras.main;
         cam.startFollow(this.player, true, 0.1, 0.1);
-        cam.setFollowOffset(-80, 0);
+        cam.setFollowOffset(-100, 0); // olha um pouco à frente; muda de lado conforme ela vira (update)
         cam.setDeadzone(160, 720);
         cam.fadeIn(500, 0, 0, 0);
 
         // Clima, luz e visual noir
         this.weather = new Weather(this, L.weather, { lowQuality: LOW_QUALITY });
         this.lights2d = setupLights(this, L, this.lit, { lowQuality: LOW_QUALITY });
-        if (this.lights2d) { this.lantern = this.lights.addLight(this.boss.lanternX, LANTERN_Y, 320, 0xffffff, 2.4); }
+        if (this.lights2d) {
+            this.lantern = this.lights.addLight(this.boss.lanternX, LANTERN_Y, 320, 0xffffff, 2.4);
+            // Luz fraca que acompanha a Geneviève: ela não some no escuro (provisório, ajustar com a arte final).
+            this.playerLight = this.lights.addLight(this.player.x, FLOOR_Y - 130, 260, 0xffffff, 1.3);
+        }
         this.look = applyNoirCamera(this, { lowQuality: LOW_QUALITY, contrast: 0.3, vignette: 0.5 });
 
         // Áudio (chuva sintética lá fora, mais baixa)
@@ -94,6 +98,15 @@ export class ExplorationScene extends Phaser.Scene {
             em.off('flag:changed', onFlag, this);
             this.audio.stopSyntheticRain();
         });
+
+        // Save que já terminou a cena: mostra o final de novo em vez de largar a jogadora na porta.
+        if (state.flags.cena1_concluida) {
+            this.ended = true;
+            this.busy = true;
+            this.inputState.locked = true;
+            this.time.delayedCall(600, () => em.emit('scene:end'));
+            return;
+        }
 
         // Monólogo de abertura, só no começo de um jogo novo.
         if (!state.flags.viu_intro) {
@@ -217,7 +230,7 @@ export class ExplorationScene extends Phaser.Scene {
         for (const h of L.hideSpots || []) {
             this.interactions.add({
                 x: h.x, y: FLOOR_Y, radius: 90, iconOffset: 250,
-                label: 'Esconder-se',
+                label: () => (this.player.state === 'hidden' ? 'Sair do esconderijo' : 'Esconder-se'),
                 onInteract: () => {
                     if (this.player.state === 'hidden') { this.player.leaveHiding(); em.emit('player:hidden', false); return; }
                     if (this.player.state !== 'normal') { return; }
@@ -231,6 +244,7 @@ export class ExplorationScene extends Phaser.Scene {
         if (desk) {
             this.interactions.add({
                 x: desk.x, y: FLOOR_Y, radius: 100, iconOffset: 270,
+                label: () => (this.player.state === 'writing' ? 'Parar de escrever' : 'Escrever o artigo'),
                 enabled: () => !this.session.inventory.has('artigo'),
                 onInteract: () => {
                     if (this.player.state === 'writing') { this._stopWriting(); return; }
@@ -313,6 +327,13 @@ export class ExplorationScene extends Phaser.Scene {
             this.lantern.x = this.boss.lanternX;
             this.lantern.intensity = this.boss.visible ? 2.4 : 0;
         }
+        if (this.playerLight) {
+            this.playerLight.x = this.player.x;
+            this.playerLight.intensity = this.player.state === 'hidden' ? 0.3 : 1.3;
+        }
+        // Câmera olha para o lado em que a Geneviève está virada, com transição suave.
+        const lookAhead = this.player.flipX ? 100 : -100;
+        cam.followOffset.x += (lookAhead - cam.followOffset.x) * Math.min(1, delta / 400);
         this.session.state.playTimeMs += delta;
         if (this.busy) { return; }
 

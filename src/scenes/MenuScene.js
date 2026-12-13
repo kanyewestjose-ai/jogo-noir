@@ -2,6 +2,16 @@ import Phaser from 'phaser';
 import { COLORS, FONT, LOW_QUALITY } from '../config.js';
 import { applyNoirCamera, updateGrain } from '../fx/NoirLook.js';
 
+// Android: tela cheia esconde a barra do Chrome e trava na horizontal. Precisa vir de um toque.
+// Se o aparelho recusar, o jogo segue normalmente.
+function enterFullscreenLandscape (scene) {
+    if (!scene.sys.game.device.input.touch || scene.scale.isFullscreen) { return; }
+    try {
+        const req = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+        req?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    } catch { /* sem tela cheia */ }
+}
+
 // Menu inicial: Novo jogo, Continuar (se houver save) e Som.
 export class MenuScene extends Phaser.Scene {
     constructor () { super('Menu'); }
@@ -24,6 +34,13 @@ export class MenuScene extends Phaser.Scene {
         const items = [ [ 'Novo jogo', () => this.startGame(false) ] ];
         if (session.hasSave()) { items.push([ 'Continuar', () => this.startGame(true) ]); }
         items.push([ this.soundLabel(), (t) => { this.sound.mute = !this.sound.mute; t.setText(this.soundLabel()); } ]);
+        // Gráficos leves desligam luzes e filtros (celular fraco ou lento). Recarrega a página para valer.
+        items.push([ LOW_QUALITY ? 'Gráficos: leve' : 'Gráficos: completo', () => {
+            try { localStorage.setItem('noir-quality', LOW_QUALITY ? 'high' : 'low'); } catch { /* sem armazenamento */ }
+            const url = new URL(location.href);
+            url.searchParams.delete('quality');
+            location.replace(url.toString());
+        } ]);
 
         items.forEach(([ label, fn ], i) => {
             const t = this.add.text(90, 340 + i * 72, label, { fontFamily: FONT, fontSize: '40px', color: '#e8e8e8' })
@@ -44,6 +61,7 @@ export class MenuScene extends Phaser.Scene {
 
     startGame (continueSave) {
         const session = this.registry.get('session');
+        enterFullscreenLandscape(this);
         if (continueSave && session.load()) {
             this.scene.start('Exploration', { level: session.state.level, fromSave: true });
         } else {

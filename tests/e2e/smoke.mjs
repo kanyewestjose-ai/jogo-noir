@@ -294,18 +294,66 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     check('Joystick de toque move a personagem', vx > 0 && x1 > x0 + 15, `${x0.toFixed(0)} -> ${x1.toFixed(0)}, vx=${vx.toFixed(0)}`);
     check('Soltar o joystick para a personagem', await ex(page, () => window.__game.scene.getScene('Exploration').player.body.velocity.x === 0));
 
-    const cb = await toScreen(1280 - 130, 720 - 330);
+    // Joystick digital: toque curto dentro da zona morta não anda; meio curso já anda na velocidade cheia.
+    const dragVx = async (dist) => {
+        const s0 = await toScreen(300, 560); const s1 = await toScreen(300 + dist, 560);
+        await page.touchscreen.touchStart(s0.x, s0.y); await page.touchscreen.touchMove(s1.x, s1.y); await sleep(300);
+        const v = await ex(page, () => window.__game.scene.getScene('Exploration').player.body.velocity.x);
+        await page.touchscreen.touchEnd(); await sleep(150);
+        return v;
+    };
+    const vSmall = await dragVx(12);
+    const vHalf = await dragVx(-45);
+    check('Joystick: zona morta não anda, meio curso anda inteiro', vSmall === 0 && vHalf === -170, `pequeno=${vSmall}, meio=${vHalf}`);
+
+    const btn = (name) => page.evaluate((n) => { const c = window.__game.scene.getScene('UI').children.getByName(n); return { x: c.x, y: c.y }; }, name);
+    const cbg = await btn('btn-agachar');
+    const cb = await toScreen(cbg.x, cbg.y);
     await page.touchscreen.tap(cb.x, cb.y); await sleep(300);
     check('Botão AGACHAR agacha', await ex(page, () => window.__game.scene.getScene('Exploration').player.crouching));
     await page.touchscreen.tap(cb.x, cb.y); await sleep(300);
     check('Botão AGACHAR de novo levanta', !(await ex(page, () => window.__game.scene.getScene('Exploration').player.crouching)));
 
+    // Nome da ação aparece acima do ícone
+    await teleport(page, 440); await sleep(300);
+    const lbl = await ex(page, () => { const l = window.__game.scene.getScene('Exploration').interactions.label; return l.visible ? l.text : ''; });
+    check('Nome da ação aparece perto do objeto', lbl === 'Pegar caderno', lbl);
+
+    // Sair do app (aba em segundo plano): salva e abre a pausa
+    await ex(page, () => localStorage.clear());
+    await ex(page, () => window.__game.events.emit('hidden'));
+    await sleep(300);
+    const bg = await ex(page, () => ({ pause: window.__game.scene.isActive('Pause'), save: Object.keys(localStorage).some(k => k.startsWith('noir-save')) }));
+    check('Ao sair do app, salva e pausa', bg.pause && bg.save, JSON.stringify(bg));
+    await ex(page, () => window.__game.scene.getScene('Pause').resumeGame());
+    await sleep(200);
+
     await teleport(page, 1250);
-    const act = await toScreen(1280 - 130, 720 - 160);
+    const actg = await btn('btn-agir');
+    const act = await toScreen(actg.x, actg.y);
     await page.touchscreen.tap(act.x, act.y);
     await sleep(250);
     check('Botão AGIR abre o diálogo com a Anne', await ex(page, () => Boolean(window.__game.scene.getScene('UI').dialogue)));
     check('Sem erros no console (celular)', errors.length === 0, errors.join(' | '));
+    await page.close();
+}
+
+// ---------------- Save de cena já terminada e celular em pé ----------------
+{
+    const { page, errors } = await openPage({ mobile: true });
+    await page.goto(`${BASE}/?debug=1`);
+    await waitFor(page, () => window.__game && window.__game.scene.isActive('Menu'));
+    await ex(page, () => { const s = window.__game.registry.get('session'); s.newGame(); s.state.flags.viu_intro = true; s.state.flags.cena1_concluida = true; s.save(); });
+    await ex(page, () => window.__game.scene.getScene('Menu').startGame(true));
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI')?.ending), null, 10000).catch(() => {});
+    check('Continuar um save terminado mostra o final', await ex(page, () => Boolean(window.__game.scene.getScene('UI')?.ending)));
+    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true, isLandscape: false });
+    await sleep(300);
+    check('Celular em pé mostra "Gire o celular"', await ex(page, () => getComputedStyle(document.getElementById('rotate')).display === 'flex'));
+    await page.setViewport({ width: 915, height: 412, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true, isLandscape: true });
+    await sleep(300);
+    check('Celular deitado esconde o aviso', await ex(page, () => getComputedStyle(document.getElementById('rotate')).display === 'none'));
+    check('Sem erros no console (save terminado)', errors.length === 0, errors.join(' | '));
     await page.close();
 }
 

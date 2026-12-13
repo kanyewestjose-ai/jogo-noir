@@ -9,7 +9,9 @@ export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
 export const DEBUG = params.has('debug');
 export const FORCE_TOUCH = params.has('touch');
-export const LOW_QUALITY = params.get('quality') === 'low';
+const savedQuality = (() => { try { return globalThis.localStorage?.getItem('noir-quality'); } catch { return null; } })();
+// ?quality=low, ou a opção "Gráficos: leve" do menu (guardada no aparelho).
+export const LOW_QUALITY = params.get('quality') === 'low' || (params.get('quality') !== 'high' && savedQuality === 'low');
 export const FORCE_CANVAS = params.has('canvas'); // ?canvas=1 usa o desenho sem WebGL (sem luzes e filtros)
 
 // Câmera lateral: todo mundo pisa na mesma linha do chão.

@@ -82,6 +82,18 @@ export class UIScene extends Phaser.Scene {
             this.inputState.locked = false;
         });
 
+        // Celular: ao sair do app ou apagar a tela, salva e abre a pausa (o Chrome pode fechar a aba em segundo plano).
+        const onHidden = () => {
+            const ex = this.scene.get('Exploration');
+            if (!this.scene.isActive('Exploration') || ex.busy || ex.ended) { return; }
+            ex.storePlayerPosition();
+            this.session.save();
+            if (this.dialogue || this.inventoryOpen) { return; }
+            this.openPause();
+        };
+        this.game.events.on(Phaser.Core.Events.HIDDEN, onHidden);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden));
+
         this.refreshObjective();
     }
 
