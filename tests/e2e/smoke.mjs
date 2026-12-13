@@ -88,6 +88,227 @@ async function finishDialogue (page, choices = []) {
 const toast = (page) => page.evaluate(() => window.__game.scene.getScene('UI').toast.text);
 const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.sendAway(s.time.now, 10000000); s.suspicion = 0; });
 
+// Espera a cena lateral do cenário pedido estar pronta (e fecha o monólogo de entrada, se houver).
+async function waitLevel (page, id) {
+    await waitFor(page, (id) => { const s = window.__game.scene.getScene('Exploration'); return window.__game.scene.isActive('Exploration') && s.levelId === id && s.player && !s.leaving; }, id, 20000);
+    await sleep(1100);
+    await finishDialogue(page);
+}
+const flag = (page, f) => page.evaluate((f) => Boolean(window.__game.registry.get('session').state.flags[f]), f);
+const has = (page, i) => page.evaluate((i) => window.__game.registry.get('session').inventory.has(i), i);
+const overlayOpen = (page) => page.evaluate(() => window.__game.scene.isActive('Overlay'));
+async function waitOverlay (page, mode) {
+    await waitFor(page, (m) => window.__game.scene.isActive('Overlay') && window.__game.scene.getScene('Overlay').data_.mode === m, mode, 8000);
+    await sleep(400);
+}
+async function closeOverlay (page) {
+    await page.evaluate(() => window.__game.scene.getScene('Overlay').solveForTest());
+    await waitFor(page, () => !window.__game.scene.isActive('Overlay') && !window.__game.scene.isPaused('Exploration'), null, 8000);
+    await sleep(200);
+}
+async function holdKey (page, key, ms) { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(100); }
+const px = (page) => page.evaluate(() => window.__game.scene.getScene('Exploration').player.x);
+// Coordenadas do jogo (1280x720) -> pixels da página
+const toPage = (page, gx, gy) => page.evaluate((gx, gy) => {
+    const r = window.__game.canvas.getBoundingClientRect();
+    return { x: r.left + gx * r.width / 1280, y: r.top + gy * r.height / 720 };
+}, gx, gy);
+
+// ---------------- Capítulo 1: cenas 2 a 6 ----------------
+async function playChapter (page) {
+    // Cena 2: Fleet Street
+    await waitLevel(page, 'fleet_street');
+    check('Cena 2: objetivo fala do jornaleiro', (await ex(page, () => window.__game.scene.getScene('UI').objective.text)).toLowerCase().includes('jornaleiro'));
+    await teleport(page, 1880); await sleep(200);
+    check('Cena 2: envelope só aparece depois do jornaleiro', !(await ex(page, () => window.__game.scene.getScene('Exploration').interactions.current?.label === 'Pegar o envelope')));
+    await teleport(page, 1060); await interact(page);
+    await finishDialogue(page);
+    check('Cena 2: jornaleiro dá o recorte', await has(page, 'recorte'));
+    await teleport(page, 3120); await interact(page);
+    check('Cena 2: sem a carta não vai à estação', (await toast(page)).includes('carruagem'), await toast(page));
+    await teleport(page, 1880); await interact(page);
+    await waitOverlay(page, 'closeup');
+    await shot(page, '11-closeup-carta');
+    check('Cena 2: pegar a carta mostra o close-up', await has(page, 'carta_lacrada'));
+    await closeOverlay(page);
+    await teleport(page, 3120); await interact(page);
+
+    // Cena 3: estação e viagem
+    await waitLevel(page, 'estacao');
+    await shot(page, '12-estacao');
+    await teleport(page, 1900); await interact(page);
+    check('Cena 3: sem bilhete não embarca', (await toast(page)).includes('bilhete'), await toast(page));
+    await teleport(page, 620); await interact(page); await sleep(900);
+    check('Cena 3: bilheteria vende o bilhete', await has(page, 'bilhete_trem'));
+    await teleport(page, 1900); await interact(page);
+    await waitFor(page, () => window.__game.scene.isActive('Travel'), null, 8000);
+    await sleep(2500);
+    await shot(page, '13-viagem');
+    check('Cena 3: viagem de trem pelo mapa', await flag(page, 'embarcou'));
+
+    // Cena 4: Salford
+    await waitLevel(page, 'salford_rua');
+    await shot(page, '14-salford');
+    await teleport(page, 2420); await interact(page);
+    await waitLevel(page, 'salford_casa');
+    await teleport(page, 1520); await interact(page);
+    check('Cena 4: quadro de pistas pede a fotografia', (await toast(page)).includes('fotografia'), await toast(page));
+    await teleport(page, 860); await interact(page);
+    await shot(page, '15-aleksander');
+    await finishDialogue(page);
+    check('Cena 4: conversa com o Aleksander', await flag(page, 'falou_aleksander'));
+    await teleport(page, 1240); await interact(page);
+    await waitOverlay(page, 'closeup');
+    await closeOverlay(page);
+    check('Cena 4: fotografia dos pais', await has(page, 'fotografia_pais'));
+    await teleport(page, 1520); await interact(page);
+    await waitOverlay(page, 'pistas');
+    await shot(page, '16-pistas');
+    // Liga as pistas com cliques de verdade (um errado primeiro)
+    const cards = await ex(page, () => { const d = window.__game.scene.getScene('Overlay').debug; return { l: d.lCards.map(c => ({ id: c.id, x: c.x, y: c.y })), r: d.rCards.map(c => ({ id: c.id, x: c.x, y: c.y })) }; });
+    const click = async (c) => { const p = await toPage(page, c.x, c.y); await page.mouse.click(p.x, p.y); await sleep(150); };
+    await click(cards.l[0]); await click(cards.r.find(r => r.id !== cards.l[0].id));
+    check('Pistas: ligação errada é recusada', (await ex(page, () => window.__game.scene.getScene('Overlay').children.list.filter(o => o.type === 'Text').some(t => t.text.startsWith('Não...')))));
+    for (const l of cards.l) { await click(l); await click(cards.r.find(r => r.id === l.id)); }
+    await sleep(300);
+    await shot(page, '17-pistas-ligadas');
+    await waitFor(page, () => !window.__game.scene.isActive('Overlay'), null, 8000);
+    check('Pistas: as três ligações resolvem o quadro', await flag(page, 'pistas_ligadas'));
+    await finishDialogue(page);
+    await teleport(page, 130); await interact(page);
+
+    // Cena 5: Ancoats, roubo e perseguição
+    await waitLevel(page, 'ancoats_rua');
+    await shot(page, '18-ancoats');
+    await teleport(page, 1100); await interact(page); await sleep(900);
+    check('Cena 5: vê a fábrica', await flag(page, 'viu_fabrica'));
+    await teleport(page, 1400);
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
+    check('Cena 5: o ladrãozinho rouba o caderno', !(await has(page, 'caderno')));
+    await finishDialogue(page);
+    await waitLevel(page, 'ancoats_becos');
+    await holdKey(page, 'ArrowRight', 600);
+    check('Perseguição: o ladrão começa a correr', await ex(page, () => window.__game.scene.getScene('Exploration').chase.running));
+    check('Perseguição: barra de distância aparece', await ex(page, () => window.__game.scene.getScene('UI').chaseBar.visible));
+    await page.keyboard.down('ArrowRight'); await sleep(300);
+    const runVx = await ex(page, () => window.__game.scene.getScene('Exploration').player.body.velocity.x);
+    await page.keyboard.up('ArrowRight');
+    check('Perseguição: ela corre sem segurar CORRER', runVx === 300, 'vx=' + runVx);
+    // Caixotes bloqueiam; AGIR pula
+    const place = (playerX, thiefX) => page.evaluate((a, b) => { const s = window.__game.scene.getScene('Exploration'); s.player.body.reset(a, 660); s.chase.thief.x = b; }, playerX, thiefX);
+    await place(760, 1050);
+    await holdKey(page, 'ArrowRight', 700);
+    const blocked = await px(page);
+    check('Perseguição: caixotes bloqueiam o caminho', blocked < 900 - 40, 'x=' + blocked.toFixed(0));
+    await place(blocked, 1150);
+    await interact(page);
+    await sleep(250);
+    await shot(page, '19-pulo');
+    await sleep(500);
+    const jumped = await px(page);
+    check('Perseguição: AGIR pula os caixotes', jumped > 900 + 60, 'x=' + jumped.toFixed(0) + ' ' + JSON.stringify(await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { st: s.player.state, busy: s.busy, cur: s.interactions.current?.label, thief: s.chase.thief.x | 0, crouch: s.player.crouching, toast: window.__game.scene.getScene('UI').toast.text }; })));
+    // Varal: em pé, tropeça; agachada, passa
+    await place(1450, 1800);
+    await holdKey(page, 'ArrowRight', 700);
+    check('Perseguição: varal derruba quem passa em pé', (await toast(page)).includes('lençol'), await toast(page));
+    await place(1450, 1650); // segura o ladrão perto enquanto ela se levanta
+    await sleep(900);
+    await waitFor(page, () => { const s = window.__game.scene.getScene('Exploration'); return !s.busy && s.player.state === 'normal'; }, null, 10000);
+    await place(1500, 1800);
+    await ex(page, () => window.__game.scene.getScene('UI').toast.setText(''));
+    await page.keyboard.press('KeyC');
+    await page.keyboard.down('ArrowRight');
+    // (o Chrome headless roda o jogo mais devagar que o relógio: espera pela posição, não por tempo)
+    await waitFor(page, () => { const s = window.__game.scene.getScene('Exploration'); s.chase.thief.x = Math.max(s.chase.thief.x, s.player.x + 250); s.chase.thief.x = Math.min(s.chase.thief.x, s.player.x + 350); return s.player.x > 1600; }, null, 20000).catch(() => {});
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.press('KeyC');
+    const ducked = await px(page);
+    check('Perseguição: agachada passa pelo varal sem tropeçar', ducked > 1600 && !(await toast(page)).includes('lençol'), 'x=' + ducked.toFixed(0) + ' ' + await toast(page));
+    // Ficar longe demais: ele escapa e a perseguição recomeça
+    await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); s.chase.thief.x = s.player.x + 800; });
+    await waitFor(page, () => window.__game.scene.getScene('UI').toast.text.includes('sumiu'), null, 5000);
+    await waitFor(page, () => !window.__game.scene.getScene('Exploration').busy, null, 8000);
+    check('Perseguição: se ele escapa, recomeça do início', (await px(page)) < 300);
+    // Alcançar
+    await holdKey(page, 'ArrowRight', 300);
+    await place(3600, 3660);
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
+    await shot(page, '20-pego');
+    await finishDialogue(page);
+    check('Perseguição: pega o ladrão, recupera o caderno e acha o lenço', (await has(page, 'caderno')) && (await has(page, 'lenco_brasao')) && (await flag(page, 'recuperou_caderno')));
+    await teleport(page, 4150); await interact(page);
+
+    // Cena 6: Victoria Park
+    await waitLevel(page, 'victoria_portao');
+    await shot(page, '21-victoria');
+    await teleport(page, 1600); await interact(page);
+    check('Cena 6: mordomo barra a entrada', (await toast(page)).includes('mordomo'), await toast(page));
+    await teleport(page, 1420); await interact(page);
+    await finishDialogue(page, [ 0 ]);
+    check('Cena 6: o lenço convence o mordomo', await flag(page, 'entrou_mansao'));
+    await teleport(page, 1600); await interact(page);
+    await waitLevel(page, 'mansao_biblioteca');
+    await shot(page, '22-biblioteca');
+    await teleport(page, 2060); await interact(page);
+    check('Biblioteca: salão fechado antes das pistas', (await toast(page)).includes('segredos'), await toast(page));
+    // Gaveta: fechadura com o grampo, pressionando Espaço quando o pino passa na marca
+    await teleport(page, 1500); await interact(page);
+    await waitOverlay(page, 'fechadura');
+    check('Gaveta: ganha o grampo antes', await has(page, 'grampo'));
+    await shot(page, '23-fechadura');
+    // Tenta até 12 vezes (um toque fora da marca só faz o grampo escorregar)
+    for (let i = 0; i < 12 && !(await ex(page, () => window.__game.scene.getScene('Overlay').children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique')))); i++) {
+        const ready = await page.waitForFunction(() => {
+            const o = window.__game.scene.getScene('Overlay');
+            if (o.data_.mode !== 'fechadura' || o.children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique'))) { return 'pronto'; }
+            const d = o.debug; const c = d.zone.x + d.zoneW / 2; return Math.abs(d.marker.x - c) < 14 ? 'marca' : false;
+        }, { polling: 'raf', timeout: 8000 }).then(h => h.jsonValue());
+        if (ready === 'pronto') { break; }
+        await page.keyboard.press('Space');
+        await sleep(150);
+    }
+    await waitOverlay(page, 'closeup');
+    check('Gaveta: três pinos abrem e mostram o documento', (await has(page, 'documento_dartois')) && (await has(page, 'chave_latao')));
+    await closeOverlay(page);
+    await finishDialogue(page);
+    // Carta rasgada: arrastar os seis pedaços com o mouse
+    await teleport(page, 1700); await interact(page);
+    await waitOverlay(page, 'carta');
+    await shot(page, '24-carta-rasgada');
+    const pieces = await ex(page, () => window.__game.scene.getScene('Overlay').debug.pieces.map(p => ({ x: p.x, y: p.y, tx: p.getData('tx'), ty: p.getData('ty') })));
+    for (const pc of pieces) {
+        const a = await toPage(page, pc.x, pc.y); const b = await toPage(page, pc.tx, pc.ty);
+        await page.mouse.move(a.x, a.y); await page.mouse.down();
+        await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 });
+        await page.mouse.up(); await sleep(250);
+    }
+    await sleep(300);
+    await shot(page, '25-carta-montada');
+    await waitOverlay(page, 'closeup');
+    check('Carta: arrastar os seis pedaços monta a carta', await flag(page, 'carta_montada'));
+    await closeOverlay(page);
+    await finishDialogue(page);
+    await teleport(page, 2060); await interact(page);
+    await waitLevel(page, 'mansao_salao');
+    check('Salão: Edmund só aparece depois do quadro', !(await ex(page, () => window.__game.scene.getScene('Exploration').npcs.find(n => n.def.id === 'edmund').visible)));
+    await teleport(page, 1200); await interact(page);
+    await waitOverlay(page, 'closeup');
+    await shot(page, '26-quadro');
+    await closeOverlay(page);
+    await finishDialogue(page);
+    check('Salão: viu o quadro', await flag(page, 'viu_quadro'));
+    await teleport(page, 1520); await interact(page);
+    await shot(page, '27-edmund');
+    await finishDialogue(page);
+    check('Salão: conhece o Edmund', await flag(page, 'conheceu_edmund'));
+    await teleport(page, 1900); await interact(page);
+    await finishDialogue(page);
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').ending), null, 10000);
+    await sleep(300);
+    await shot(page, '28-fim-capitulo');
+    check('Beatrice encerra o Capítulo 1', (await ex(page, () => window.__game.registry.get('session').state.flags.cap1_completo === true)) && (await ex(page, () => window.__game.scene.getScene('UI').ending.list[1].text)) === 'Fim do Capítulo 1');
+}
+
 // ---------------- Desktop: fluxo completo da cena 1 ----------------
 {
     const { page, errors } = await openPage({ mobile: false });
@@ -237,13 +458,13 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     await page.keyboard.press('Escape'); await sleep(250);
     check('Pausa fecha e o jogo continua', await ex(page, () => !window.__game.scene.isPaused('Exploration')));
 
-    // Sair: fim da cena
+    // Sair: a porta da escada leva a Fleet Street (cena 2)
     await teleport(page, 170);
     await interact(page);
-    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').ending), null, 20000);
-    check('Porta da escada encerra a cena 1', await ex(page, () => window.__game.registry.get('session').quests.status('cena1') === 'done'));
+    await waitLevel(page, 'fleet_street');
+    check('Porta da escada termina a cena 1 e leva a Fleet Street', await ex(page, () => window.__game.registry.get('session').quests.status('cena1') === 'done'));
     await sleep(300);
-    await shot(page, '09-fim');
+    await shot(page, '09-fleet-street');
 
     // Recarregar e continuar
     await page.reload();
@@ -252,6 +473,9 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     await page.evaluate(() => window.__game.scene.getScene('Menu').startGame(true));
     await waitFor(page, () => window.__game.scene.isActive('Exploration'));
     check('Continuar carrega a cena e o artigo', await ex(page, () => window.__game.registry.get('session').inventory.has('artigo')));
+    check('Continuar volta para Fleet Street', await ex(page, () => window.__game.scene.getScene('Exploration').levelId === 'fleet_street'));
+
+    await playChapter(page);
 
     const fps = await ex(page, () => Math.round(window.__game.loop.actualFps));
     console.log('       (FPS no Chrome headless com GPU emulada: ' + fps + '; não representa o celular)');
@@ -348,7 +572,7 @@ const bossAway = (page) => page.evaluate(() => { const s = window.__game.scene.g
     const { page, errors } = await openPage({ mobile: true });
     await page.goto(`${BASE}/?debug=1`);
     await waitFor(page, () => window.__game && window.__game.scene.isActive('Menu'));
-    await ex(page, () => { const s = window.__game.registry.get('session'); s.newGame(); s.state.flags.viu_intro = true; s.state.flags.cena1_concluida = true; s.save(); });
+    await ex(page, () => { const s = window.__game.registry.get('session'); s.newGame(); s.state.flags.viu_intro = true; s.state.flags.cap1_fim = true; s.state.level = 'mansao_salao'; s.save(); });
     await ex(page, () => window.__game.scene.getScene('Menu').startGame(true));
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI')?.ending), null, 10000).catch(() => {});
     check('Continuar um save terminado mostra o final', await ex(page, () => Boolean(window.__game.scene.getScene('UI')?.ending)));

@@ -29,7 +29,7 @@ export class MenuScene extends Phaser.Scene {
 
         this.add.text(80, 90, 'A Sombra de', { fontFamily: FONT, fontSize: '54px', color: '#d8d8d8', fontStyle: 'italic' });
         this.add.text(80, 150, 'Nossos Corações', { fontFamily: FONT, fontSize: '68px', color: '#f4f4f4' }).setShadow(5, 5, '#000', 0, true, true);
-        this.add.text(84, 250, 'Capítulo 1 · Cena 1: A redação (protótipo)', { fontFamily: FONT, fontSize: '22px', color: '#9a9a9a', fontStyle: 'italic' });
+        this.add.text(84, 250, 'Capítulo 1 completo (protótipo)', { fontFamily: FONT, fontSize: '22px', color: '#9a9a9a', fontStyle: 'italic' });
 
         const items = [ [ 'Novo jogo', () => this.startGame(false) ] ];
         if (session.hasSave()) { items.push([ 'Continuar', () => this.startGame(true) ]); }

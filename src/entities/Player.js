@@ -27,7 +27,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         if (this.state !== 'normal') { this.setVelocity(0, 0); return; }
         this.crouching = input.crouch;
         let speed = input.run ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
-        if (this.crouching) { speed = PLAYER_CROUCH_SPEED; }
+        if (this.crouching) { speed = input.dash ? PLAYER_WALK_SPEED : PLAYER_CROUCH_SPEED; } // na perseguição, passa agachada mais rápido
         this.setVelocity(input.x * speed, 0);
         // O corpo de física encolhe ao agachar (fica atrás das mesas da frente).
         if (this.crouching) { this._crouchBody(); } else { this._standBody(); }
@@ -78,6 +78,46 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     stopWriting () {
         this.state = 'normal';
         this.play('gen-idle', true);
+    }
+
+    // Pulo por cima de um obstáculo (perseguição): vai até toX num arco, sem física no caminho.
+    vault (toX, done) {
+        if (this.state !== 'normal') { return false; }
+        this.state = 'acting';
+        this.crouching = false;
+        this.setVelocity(0, 0);
+        this.body.enable = false;
+        this.setFlipX(toX < this.x);
+        this.play('gen-jump');
+        const fromX = this.x;
+        const arc = { t: 0 };
+        this.scene.tweens.add({
+            targets: arc, t: 1, duration: 520, ease: 'Linear',
+            onUpdate: () => {
+                this.x = fromX + (toX - fromX) * arc.t;
+                this.y = FLOOR_Y - Math.sin(Math.PI * arc.t) * 120;
+            },
+            onComplete: () => {
+                this.body.enable = true;
+                this.body.reset(toX, FLOOR_Y);
+                this._standBody();
+                this.state = 'normal';
+                this.play('gen-run');
+                done?.();
+            }
+        });
+        return true;
+    }
+
+    // Tropeço (bateu num varal em pé): fica parada um instante e volta um pouco.
+    stumble (ms = 800) {
+        if (this.state !== 'normal') { return; }
+        this.state = 'acting';
+        this.setVelocity(-90, 0);
+        this.play('gen-crouch');
+        this.scene.time.delayedCall(ms, () => {
+            if (this.state === 'acting') { this.state = 'normal'; this.setVelocity(0, 0); this.play('gen-idle'); }
+        });
     }
 
     stop () {

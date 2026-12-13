@@ -5,6 +5,7 @@ import { Inventory } from '../../src/core/Inventory.js';
 import { SaveSystem, MemoryStorage } from '../../src/core/SaveSystem.js';
 import { GameSession } from '../../src/core/GameSession.js';
 import { bossSees, stepSuspicion, isHidden } from '../../src/core/Stealth.js';
+import { LEVELS } from '../../src/data/levels.js';
 
 export function registerLogicTests (data) {
     const newSession = () => new GameSession({ ...data, saves: new SaveSystem({ storage: new MemoryStorage() }) });
@@ -144,6 +145,53 @@ export function registerLogicTests (data) {
         it('erro de quota vira { ok: false }', () => {
             const storage = { setItem () { throw new Error('QuotaExceededError'); }, getItem: () => null, removeItem () {} };
             expect(new SaveSystem({ storage }).save('slot1', {}).ok).toBe(false);
+        });
+    });
+
+    describe('Capítulo 1 (dados)', () => {
+        it('cenários apontam para diálogos, itens, missões e cenários que existem', () => {
+            const missing = [];
+            const dlg = (id, where) => { if (id && !data.dialogues[id]) { missing.push(`diálogo ${id} (${where})`); } };
+            const item = (id, where) => { if (id && !data.items[id]) { missing.push(`item ${id} (${where})`); } };
+            for (const [ lid, L ] of Object.entries(LEVELS)) {
+                dlg(L.intro, lid);
+                if (L.quest && !data.quests[L.quest]) { missing.push(`missão ${L.quest} (${lid})`); }
+                for (const n of L.npcs || []) { dlg(n.dialogue, lid); }
+                for (const p of L.pickups || []) { item(p.item, lid); }
+                for (const p of L.props || []) {
+                    if (!p.use) { continue; }
+                    for (const g of [].concat(p.use.give ?? [])) { item(g, lid); }
+                    item(p.use.before, lid);
+                    dlg(p.use.after, lid);
+                }
+                for (const ex of Object.values(L.exits || {})) { if (!LEVELS[ex.to]) { missing.push(`cenário ${ex.to} (${lid})`); } }
+                if (L.chase) { dlg(L.chase.caughtDialogue, lid); }
+            }
+            expect(missing.join(', ')).toBe('');
+        });
+
+        it('o capítulo inteiro pode ser terminado (missões cena1 a cena6)', () => {
+            const s = newSession();
+            s.newGame();
+            const talk = (id) => { const r = s.createDialogue(id); let v = r.start(); let guard = 0; while (v && guard++ < 50) { v = v.choices.length ? r.choose(0) : r.next(); } };
+            talk('anne'); s.giveItem('caderno'); s.giveItem('artigo'); s.setFlag('cena1_concluida');
+            expect(s.quests.status('cena1')).toBe('done');
+            s.quests.start('cena2'); talk('jornaleiro'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
+            expect(s.quests.status('cena2')).toBe('done');
+            s.quests.start('cena3'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
+            expect(s.quests.status('cena3')).toBe('done');
+            s.quests.start('cena4'); s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
+            expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'quadro_pistas').use.requires, s.state)).toBe(true);
+            s.setFlag('pistas_ligadas'); s.setFlag('chegou_ancoats');
+            expect(s.quests.status('cena4')).toBe('done');
+            s.quests.start('cena5'); s.setFlag('viu_fabrica'); s.inventory.remove('caderno'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
+            expect(s.inventory.has('lenco_brasao')).toBe(true);
+            expect(s.quests.status('cena5')).toBe('done');
+            s.quests.start('cena6'); talk('mordomo');
+            expect(s.state.flags.entrou_mansao).toBe(true);
+            s.giveItem('documento_dartois'); s.setFlag('carta_montada'); s.setFlag('viu_quadro'); talk('edmund'); talk('beatrice');
+            expect(s.quests.status('cena6')).toBe('done');
+            expect(s.state.flags.cap1_completo).toBe(true);
         });
     });
 }

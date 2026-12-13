@@ -13,6 +13,7 @@ export class UIScene extends Phaser.Scene {
         this.inputState = this.registry.get('input');
         this.dialogue = null;
         this.inventoryOpen = false;
+        this.ending = null;
 
         // HUD
         this.objective = this.add.text(24, 20, '', { fontFamily: FONT, fontSize: '22px', color: '#e0e0e0', wordWrap: { width: 380 } })
@@ -66,12 +67,19 @@ export class UIScene extends Phaser.Scene {
             'quest:objective': () => this.refreshObjective(),
             'quest:started': ({ title }) => { this.showToast(title); this.refreshObjective(); },
             'quest:completed': () => this.refreshObjective(),
-            'level:entered': ({ name }) => this.showLevelName(name),
+            'level:entered': ({ name }) => {
+                this.showLevelName(name);
+                this.updateStealth({ suspicion: 0, hidden: false, sees: false });
+                this.updateWriting(null);
+                this.updateChase(null);
+                this.refreshObjective();
+            },
+            'chase:update': (c) => this.updateChase(c),
             'state:replaced': () => this.refreshObjective(),
             'stealth:update': (s) => this.updateStealth(s),
             'write:progress': (p) => this.updateWriting(p),
             'player:hidden': (h) => { if (h) { this.showToast('Escondida. Toque em AGIR para sair.'); } },
-            'scene:end': () => this.showEnding()
+            'scene:end': (info) => this.showEnding(info)
         };
         for (const [ ev, fn ] of Object.entries(handlers)) { em.on(ev, fn, this); }
         // O emissor da sessão vive mais que a cena: remova os ouvintes ao desligar.
@@ -107,6 +115,19 @@ export class UIScene extends Phaser.Scene {
         this.writeLabel = this.add.text(width / 2, 250, '', { fontFamily: FONT, fontSize: '26px', color: '#ffffff', backgroundColor: '#000000cc', padding: { x: 14, y: 8 } }).setOrigin(0.5).setVisible(false);
         this.writeBg = this.add.rectangle(width / 2, 296, 420, 18, COLORS.black, 0.8).setStrokeStyle(2, COLORS.paper).setVisible(false);
         this.writeBar = this.add.rectangle(width / 2 - 206, 296, 0, 12, COLORS.paper).setOrigin(0, 0.5).setVisible(false);
+        // Perseguição: distância até o ladrãozinho (cheia = longe demais, ele escapa)
+        this.chaseLabel = this.add.text(width / 2, 30, 'O ladrãozinho', { fontFamily: FONT, fontSize: '22px', color: '#e0e0e0', fontStyle: 'italic' }).setOrigin(0.5).setVisible(false);
+        this.chaseBg = this.add.rectangle(width / 2, 62, 420, 18, COLORS.black, 0.8).setStrokeStyle(2, COLORS.paper).setVisible(false);
+        this.chaseBar = this.add.rectangle(width / 2 - 206, 62, 0, 12, COLORS.white).setOrigin(0, 0.5).setVisible(false);
+    }
+
+    updateChase (c) {
+        const on = Boolean(c);
+        for (const o of [ this.chaseLabel, this.chaseBg, this.chaseBar ]) { o.setVisible(on); }
+        if (!on) { return; }
+        const p = Phaser.Math.Clamp(c.gap / c.max, 0, 1);
+        this.chaseBar.width = 412 * p;
+        this.chaseLabel.setText(p > 0.75 ? 'Ele está escapando!' : 'O ladrãozinho');
     }
 
     updateStealth ({ suspicion, hidden, sees }) {
@@ -128,13 +149,14 @@ export class UIScene extends Phaser.Scene {
     }
 
     // ---------- Fim da cena ----------
-    showEnding () {
+    showEnding (info = {}) {
+        if (this.ending) { return; }
         const { width, height } = this.scale;
         this.touch?.setVisible(false);
         const c = this.add.container(0, 0).setDepth(50);
         const bg = this.add.rectangle(width / 2, height / 2, width, height, COLORS.black, 1).setInteractive();
-        const t1 = this.add.text(width / 2, 200, 'Fim da Cena 1: A redação', { fontFamily: FONT, fontSize: '52px', color: '#ffffff' }).setOrigin(0.5);
-        const t2 = this.add.text(width / 2, 320, 'Geneviève guarda o artigo no bolso do avental e desce a escada para Fleet Street.\nA próxima cena ainda não foi feita.', {
+        const t1 = this.add.text(width / 2, 200, info.title ?? 'Fim', { fontFamily: FONT, fontSize: '52px', color: '#ffffff' }).setOrigin(0.5);
+        const t2 = this.add.text(width / 2, 320, info.text ?? '', {
             fontFamily: FONT, fontSize: '26px', color: '#bdbdbd', align: 'center', fontStyle: 'italic', wordWrap: { width: 1000 }, lineSpacing: 10
         }).setOrigin(0.5);
         const btn = this.add.text(width / 2, 500, 'Voltar ao menu', { fontFamily: FONT, fontSize: '38px', color: '#e8e8e8' })
@@ -235,6 +257,7 @@ export class UIScene extends Phaser.Scene {
         this.dlg.setVisible(false);
         this.inputState.locked = false;
         this.touch?.setVisible(true);
+        this.session.emitter.emit('dialogue:closed');
     }
 
     // ---------- Inventário ----------

@@ -9,12 +9,71 @@
         "name": "Artigo datilografado",
         "description": "Três folhas ainda mornas da máquina da Anne. Sem assinatura: por enquanto.",
         "type": "clue",
-        "stackable": false
+        "stackable": false,
+        "closeup": "closeup_artigo"
     },
     "moeda": {
         "name": "Moedas",
         "description": "Alguns pence no bolso do avental.",
         "type": "item",
         "stackable": true
+    },
+    "carta_lacrada": {
+        "name": "Carta lacrada",
+        "description": "Envelope grosso, lacre escuro com o brasão D'Artois. Caiu de uma carruagem em Fleet Street.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_carta_lacrada"
+    },
+    "recorte": {
+        "name": "Recorte de jornal",
+        "description": "Notícia antiga que o menino jornaleiro guardava: a família D'Artois e sua mansão em Victoria Park, Manchester.",
+        "type": "clue",
+        "stackable": false
+    },
+    "bilhete_trem": {
+        "name": "Bilhete de trem",
+        "description": "Londres → Manchester, terceira classe.",
+        "type": "item",
+        "stackable": false
+    },
+    "fotografia_pais": {
+        "name": "Fotografia dos pais",
+        "description": "Pai e mãe diante da fábrica de Ancoats, pouco antes da doença.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_fotografia"
+    },
+    "grampo": {
+        "name": "Grampo de cabelo",
+        "description": "Simples, de metal. Segura o coque e, às vezes, abre o que está trancado.",
+        "type": "item",
+        "stackable": false
+    },
+    "lenco_brasao": {
+        "name": "Lenço com brasão",
+        "description": "Lenço fino com o brasão D'Artois bordado. Estava no bolso do ladrãozinho.",
+        "type": "clue",
+        "stackable": false
+    },
+    "documento_dartois": {
+        "name": "Documento D'Artois",
+        "description": "Papel com o selo da família, guardado na gaveta trancada da biblioteca. Um trecho foi rasurado.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_documento"
+    },
+    "chave_latao": {
+        "name": "Chave de latão",
+        "description": "Estava no fundo da gaveta. Ainda não sei o que ela abre.",
+        "type": "item",
+        "stackable": false
+    },
+    "carta_aberta": {
+        "name": "Carta rasgada (montada)",
+        "description": "Seis pedaços tirados do cesto da biblioteca. Juntos, falam do salão e do quadro.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_carta_aberta"
     }
 }

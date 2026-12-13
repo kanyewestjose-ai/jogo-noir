@@ -4,7 +4,7 @@ import { GameSession } from '../core/GameSession.js';
 import { InputState } from '../input/InputState.js';
 
 // Faixas da Geneviève e quantos quadros cada uma tem.
-const GEN_SHEETS = { parada: 5, andar: 8, correr: 6, agachar: 3, agachada: 6, escrever: 5, pegar: 5, poses: 3 };
+const GEN_SHEETS = { parada: 5, andar: 8, correr: 6, agachar: 3, agachada: 6, escrever: 5, pegar: 5, poses: 3, pular: 6 };
 
 // Nomes das animações que o resto do jogo usa (gen-idle, gen-walk...) apontando para a arte nova.
 function createGenevieveAnimations (scene) {
@@ -20,6 +20,7 @@ function createGenevieveAnimations (scene) {
     make('gen-write', 'escrever', [ 0, 1, 2, 3, 4 ], 7);      // a faixa já traz cadeira, mesa e máquina
     make('gen-pickup', 'pegar', [ 0, 1, 2, 3, 4 ], 10, 0);
     make('gen-think', 'poses', [ 2 ], 1, 0);                  // mão no queixo, ao examinar algo
+    make('gen-jump', 'pular', [ 0, 1, 2, 3, 4, 5 ], 12, 0);   // pulo da perseguição (o arco vem do código)
 }
 
 // Carrega dados e arquivos com barra de progresso, depois cria a sessão de jogo.

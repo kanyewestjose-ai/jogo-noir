@@ -2,11 +2,198 @@
     "cena1": {
         "title": "Capítulo 1 · A redação",
         "objectives": [
-            { "id": "falar_anne", "text": "Fale com a Anne, que ainda está na redação", "done": { "flag": "falou_anne" } },
-            { "id": "pegar_caderno", "text": "Pegue seu caderno no carrinho de limpeza", "done": { "item": "caderno" } },
-            { "id": "escrever", "text": "Escreva o artigo na máquina da Anne sem o chefe ver", "done": { "item": "artigo" } },
-            { "id": "sair", "text": "Saia da redação pela porta da escada", "done": { "flag": "cena1_concluida" } }
+            {
+                "id": "falar_anne",
+                "text": "Fale com a Anne, que ainda está na redação",
+                "done": {
+                    "flag": "falou_anne"
+                }
+            },
+            {
+                "id": "pegar_caderno",
+                "text": "Pegue seu caderno no carrinho de limpeza",
+                "done": {
+                    "item": "caderno"
+                }
+            },
+            {
+                "id": "escrever",
+                "text": "Escreva o artigo na máquina da Anne sem o chefe ver",
+                "done": {
+                    "item": "artigo"
+                }
+            },
+            {
+                "id": "sair",
+                "text": "Saia da redação pela porta da escada",
+                "done": {
+                    "flag": "cena1_concluida"
+                }
+            }
         ],
-        "onComplete": { "setFlag": "cena1_completa" }
+        "onComplete": {
+            "setFlag": "cena1_completa"
+        }
+    },
+    "cena2": {
+        "title": "Capítulo 1 · Fleet Street",
+        "objectives": [
+            {
+                "id": "jornaleiro",
+                "text": "Fale com o menino jornaleiro",
+                "done": {
+                    "flag": "falou_jornaleiro"
+                }
+            },
+            {
+                "id": "carta",
+                "text": "Procure o que caiu da carruagem",
+                "done": {
+                    "item": "carta_lacrada"
+                }
+            },
+            {
+                "id": "estacao",
+                "text": "Vá até a estação de trem, no fim da rua",
+                "done": {
+                    "flag": "chegou_estacao"
+                }
+            }
+        ]
+    },
+    "cena3": {
+        "title": "Capítulo 1 · A estação",
+        "objectives": [
+            {
+                "id": "bilhete",
+                "text": "Compre um bilhete para Manchester",
+                "done": {
+                    "item": "bilhete_trem"
+                }
+            },
+            {
+                "id": "embarcar",
+                "text": "Embarque no trem",
+                "done": {
+                    "flag": "embarcou"
+                }
+            }
+        ]
+    },
+    "cena4": {
+        "title": "Capítulo 1 · Salford",
+        "objectives": [
+            {
+                "id": "casa",
+                "text": "Volte para casa, no fim da rua",
+                "done": {
+                    "flag": "chegou_casa"
+                }
+            },
+            {
+                "id": "aleksander",
+                "text": "Fale com Aleksander",
+                "done": {
+                    "flag": "falou_aleksander"
+                }
+            },
+            {
+                "id": "foto",
+                "text": "Pegue a fotografia dos pais",
+                "done": {
+                    "item": "fotografia_pais"
+                }
+            },
+            {
+                "id": "pistas",
+                "text": "Ligue as pistas no quadro da parede",
+                "done": {
+                    "flag": "pistas_ligadas"
+                }
+            },
+            {
+                "id": "ancoats",
+                "text": "Saia para Ancoats",
+                "done": {
+                    "flag": "chegou_ancoats"
+                }
+            }
+        ]
+    },
+    "cena5": {
+        "title": "Capítulo 1 · Ancoats",
+        "objectives": [
+            {
+                "id": "fabrica",
+                "text": "Veja a fábrica onde seus pais trabalhavam",
+                "done": {
+                    "flag": "viu_fabrica"
+                }
+            },
+            {
+                "id": "caderno",
+                "text": "Pegue o ladrãozinho e recupere o caderno",
+                "done": {
+                    "flag": "recuperou_caderno"
+                }
+            },
+            {
+                "id": "victoria",
+                "text": "Siga para Victoria Park",
+                "done": {
+                    "flag": "chegou_victoria"
+                }
+            }
+        ]
+    },
+    "cena6": {
+        "title": "Capítulo 1 · Victoria Park",
+        "objectives": [
+            {
+                "id": "entrar",
+                "text": "Convença o mordomo a deixar você entrar",
+                "done": {
+                    "flag": "entrou_mansao"
+                }
+            },
+            {
+                "id": "gaveta",
+                "text": "Abra a gaveta trancada da escrivaninha",
+                "done": {
+                    "item": "documento_dartois"
+                }
+            },
+            {
+                "id": "carta",
+                "text": "Monte a carta rasgada do cesto",
+                "done": {
+                    "flag": "carta_montada"
+                }
+            },
+            {
+                "id": "quadro",
+                "text": "Vá ao salão e veja o quadro",
+                "done": {
+                    "flag": "viu_quadro"
+                }
+            },
+            {
+                "id": "edmund",
+                "text": "Fale com o rapaz no salão",
+                "done": {
+                    "flag": "conheceu_edmund"
+                }
+            },
+            {
+                "id": "beatrice",
+                "text": "Fale com a moça de chapéu",
+                "done": {
+                    "flag": "cap1_fim"
+                }
+            }
+        ],
+        "onComplete": {
+            "setFlag": "cap1_completo"
+        }
     }
 }

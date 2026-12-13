@@ -2,34 +2,582 @@
     "intro": {
         "start": "i1",
         "nodes": {
-            "i1": { "speaker": "Geneviève", "text": "Fleet Street, quase meia-noite. A redação dorme, e eu ainda estou com o esfregão na mão.", "next": "i2" },
-            "i2": { "speaker": "Geneviève", "text": "Mas esta noite eu não vim só limpar. O artigo já está pronto na minha cabeça.", "next": "i3" },
-            "i3": { "speaker": "Geneviève", "text": "Só preciso de uma máquina de escrever... e de que o chefe não me veja.", "set": { "viu_intro": true }, "next": null }
+            "i1": {
+                "speaker": "Geneviève",
+                "text": "Fleet Street, quase meia-noite. A redação dorme, e eu ainda estou com o esfregão na mão.",
+                "next": "i2"
+            },
+            "i2": {
+                "speaker": "Geneviève",
+                "text": "Mas esta noite eu não vim só limpar. O artigo já está pronto na minha cabeça.",
+                "next": "i3"
+            },
+            "i3": {
+                "speaker": "Geneviève",
+                "text": "Só preciso de uma máquina de escrever... e de que o chefe não me veja.",
+                "set": {
+                    "viu_intro": true
+                },
+                "next": null
+            }
         }
     },
     "anne": {
         "entries": [
-            { "if": { "flag": "anne_distrai" }, "node": "sem_ajuda" },
-            { "if": { "flag": "falou_anne" }, "node": "depois" }
+            {
+                "if": {
+                    "flag": "anne_distrai"
+                },
+                "node": "sem_ajuda"
+            },
+            {
+                "if": {
+                    "flag": "falou_anne"
+                },
+                "node": "depois"
+            }
         ],
         "start": "a1",
         "nodes": {
-            "a1": { "speaker": "Anne", "text": "Geneviève! Pensei que você já tinha ido para casa.", "next": "a2" },
-            "a2": { "speaker": "Geneviève", "text": "Ainda não. Preciso da sua mesa por alguns minutos, Anne. Da sua máquina de escrever.", "next": "a3" },
-            "a3": { "speaker": "Anne", "text": "Outra vez o artigo? Se o chefe te pega escrevendo em vez de limpando, nós duas vamos parar na rua.", "next": "a4" },
-            "a4": { "speaker": "Geneviève", "text": "Ele não vai pegar. Eu sei andar por aqui sem fazer barulho.", "next": "a5" },
-            "a5": { "speaker": "Anne", "text": "Ele está fazendo a ronda com aquele lampião. Quando ele vier, fique agachada atrás das mesas da frente ou se esconda atrás do arquivo.", "next": "a6" },
-            "a6": { "speaker": "Anne", "text": "E se apertar, me chame. Sei como prender a atenção dele por um tempo.", "set": { "falou_anne": true }, "next": null },
+            "a1": {
+                "speaker": "Anne",
+                "text": "Geneviève! Pensei que você já tinha ido para casa.",
+                "next": "a2"
+            },
+            "a2": {
+                "speaker": "Geneviève",
+                "text": "Ainda não. Preciso da sua mesa por alguns minutos, Anne. Da sua máquina de escrever.",
+                "next": "a3"
+            },
+            "a3": {
+                "speaker": "Anne",
+                "text": "Outra vez o artigo? Se o chefe te pega escrevendo em vez de limpando, nós duas vamos parar na rua.",
+                "next": "a4"
+            },
+            "a4": {
+                "speaker": "Geneviève",
+                "text": "Ele não vai pegar. Eu sei andar por aqui sem fazer barulho.",
+                "next": "a5"
+            },
+            "a5": {
+                "speaker": "Anne",
+                "text": "Ele está fazendo a ronda com aquele lampião. Quando ele vier, fique agachada atrás das mesas da frente ou se esconda atrás do arquivo.",
+                "next": "a6"
+            },
+            "a6": {
+                "speaker": "Anne",
+                "text": "E se apertar, me chame. Sei como prender a atenção dele por um tempo.",
+                "set": {
+                    "falou_anne": true
+                },
+                "next": null
+            },
             "depois": {
                 "speaker": "Anne",
                 "text": "Rápido, Geneviève. A máquina está esperando.",
                 "choices": [
-                    { "text": "Anne, distraia o chefe para mim.", "next": "d1" },
-                    { "text": "Já vou.", "next": null }
+                    {
+                        "text": "Anne, distraia o chefe para mim.",
+                        "next": "d1"
+                    },
+                    {
+                        "text": "Já vou.",
+                        "next": null
+                    }
                 ]
             },
-            "d1": { "speaker": "Anne", "text": "Deixa comigo. Vou levar umas provas para ele revisar. Você terá alguns minutos.", "set": { "anne_distrai": true }, "next": null },
-            "sem_ajuda": { "speaker": "Anne", "text": "Não consigo segurá-lo de novo. Agora é com você.", "next": null }
+            "d1": {
+                "speaker": "Anne",
+                "text": "Deixa comigo. Vou levar umas provas para ele revisar. Você terá alguns minutos.",
+                "set": {
+                    "anne_distrai": true
+                },
+                "next": null
+            },
+            "sem_ajuda": {
+                "speaker": "Anne",
+                "text": "Não consigo segurá-lo de novo. Agora é com você.",
+                "next": null
+            }
+        }
+    },
+    "rua_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "A chuva não parou. Fleet Street ainda tem gente: tipógrafos, cocheiros, um menino gritando as últimas notícias.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "O artigo está no meu bolso. Agora preciso saber quem são os D'Artois de verdade.",
+                "next": null,
+                "set": {
+                    "viu_rua": true
+                }
+            }
+        }
+    },
+    "jornaleiro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Jornaleiro",
+                "text": "Jornal da noite, moça? Ah, é você, a da limpeza.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Viu aquela carruagem parada lá na frente?",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Jornaleiro",
+                "text": "Vi. Um cavalheiro desceu com pressa e deixou cair um envelope. Nem olhou para trás.",
+                "next": "n3"
+            },
+            "n3": {
+                "speaker": "Jornaleiro",
+                "text": "Ah, e já que a senhorita gosta de perguntar dos D'Artois: guardei este recorte velho. Ninguém compra notícia antiga.",
+                "next": "n4"
+            },
+            "n4": {
+                "speaker": "Geneviève",
+                "text": "Victoria Park... Manchester. Obrigada.",
+                "next": null,
+                "set": {
+                    "falou_jornaleiro": true
+                },
+                "give": "recorte"
+            },
+            "depois": {
+                "speaker": "Jornaleiro",
+                "text": "O envelope caiu perto das rodas da carruagem. Corre antes que a chuva desmanche!",
+                "next": null
+            }
+        },
+        "entries": [
+            {
+                "if": {
+                    "flag": "falou_jornaleiro"
+                },
+                "node": "depois"
+            }
+        ]
+    },
+    "passante": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Passante",
+                "text": "Cuidado com as poças, senhorita. E com quem anda de carruagem por aqui a esta hora.",
+                "next": null
+            }
+        }
+    },
+    "estacao_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Estação de Euston. O último trem para Manchester sai em poucos minutos.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Aleksander deve estar acordado, esperando.",
+                "next": null,
+                "set": {
+                    "viu_estacao": true
+                }
+            }
+        }
+    },
+    "passageiro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Passante",
+                "text": "Manchester? Vai chegar com o dia nascendo. Melhor dormir no vagão.",
+                "next": null
+            }
+        }
+    },
+    "salford_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Salford. A fumaça das fábricas tem cheiro de casa, e de tudo o que ela levou de nós.",
+                "next": null,
+                "set": {
+                    "viu_salford": true
+                }
+            }
+        }
+    },
+    "vendedora": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Vendedora",
+                "text": "Pão quentinho, Geneviève! Seu irmão passou aqui hoje cedo, perguntando quando você voltava.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Guarde um para ele amanhã, por favor.",
+                "next": null
+            }
+        }
+    },
+    "aleksander": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Aleksander",
+                "text": "Gen! Você voltou!",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Voltei. E trouxe trabalho para a cabeça, não só para as mãos.",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Aleksander",
+                "text": "É sobre aquela família francesa de novo? Os D'Artois?",
+                "next": "n3"
+            },
+            "n3": {
+                "speaker": "Geneviève",
+                "text": "É. Caiu uma carta deles no meu caminho. E um recorte fala da mansão em Victoria Park.",
+                "next": "n4"
+            },
+            "n4": {
+                "speaker": "Aleksander",
+                "text": "A fotografia do pai e da mãe está ali na parede. Eles estão na frente da fábrica de Ancoats... lembra?",
+                "next": "n5"
+            },
+            "n5": {
+                "speaker": "Geneviève",
+                "text": "Lembro. Vou levar comigo. Alguma coisa liga tudo isso.",
+                "next": null,
+                "set": {
+                    "falou_aleksander": true
+                }
+            },
+            "depois": {
+                "speaker": "Aleksander",
+                "text": "Use o quadro de pistas. Você sempre diz que pensa melhor com as coisas pregadas na parede.",
+                "next": null
+            },
+            "fim": {
+                "speaker": "Aleksander",
+                "text": "Ancoats e depois Victoria Park? Toma cuidado, Gen. Eu fico aqui.",
+                "next": null
+            }
+        },
+        "entries": [
+            {
+                "if": {
+                    "flag": "pistas_ligadas"
+                },
+                "node": "fim"
+            },
+            {
+                "if": {
+                    "flag": "falou_aleksander"
+                },
+                "node": "depois"
+            }
+        ]
+    },
+    "pistas_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "A carta tem o brasão. O recorte fala de Victoria Park. E a fotografia... a fábrica de Ancoats.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Primeiro, a fábrica. Depois, a mansão.",
+                "next": null
+            }
+        }
+    },
+    "ancoats_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Ancoats. Cada chaminé aqui conta uma história de tosse e de turnos dobrados.",
+                "next": null,
+                "set": {
+                    "viu_ancoats": true
+                }
+            }
+        }
+    },
+    "operario": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Operário",
+                "text": "Procurando alguém, moça? A fábrica não contrata mais ninguém.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Meus pais trabalharam aqui. Rousseau.",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Operário",
+                "text": "Rousseau... lembro, sim. Gente boa. Pena o que o ar daqui fez com eles.",
+                "next": null
+            }
+        }
+    },
+    "roubo": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Ladrãozinho",
+                "text": "Licença, moça!",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Ei! Meu caderno! Volta aqui!",
+                "next": null
+            }
+        }
+    },
+    "ladrao_pego": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Ladrãozinho",
+                "text": "Tá bom, tá bom! Toma o caderno. Nem sei ler direito.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "E isto no seu bolso? Esse brasão...",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Ladrãozinho",
+                "text": "Achei perto do portão de uma mansão em Victoria Park. Pode ficar, só me solta!",
+                "next": null,
+                "set": {
+                    "recuperou_caderno": true
+                },
+                "give": "lenco_brasao"
+            }
+        }
+    },
+    "chase_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Ele entrou nos becos! Corre, pula os caixotes e abaixa nos varais!",
+                "next": null
+            }
+        }
+    },
+    "mordomo": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Mordomo",
+                "text": "A casa não recebe visitas a esta hora, senhorita.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Vim devolver algo que pertence à família.",
+                "next": "escolha",
+                "set": {
+                    "falou_mordomo": true
+                }
+            },
+            "escolha": {
+                "speaker": "Mordomo",
+                "text": "E o que seria?",
+                "choices": [
+                    {
+                        "text": "Mostrar o lenço com o brasão",
+                        "next": "lenco",
+                        "if": {
+                            "item": "lenco_brasao"
+                        }
+                    },
+                    {
+                        "text": "Mostrar a carta lacrada",
+                        "next": "carta",
+                        "if": {
+                            "item": "carta_lacrada"
+                        }
+                    },
+                    {
+                        "text": "Ir embora",
+                        "next": null
+                    }
+                ]
+            },
+            "lenco": {
+                "speaker": "Mordomo",
+                "text": "Isto é do patrão... Muito bem. Espere na biblioteca. E não toque em nada.",
+                "set": {
+                    "entrou_mansao": true
+                },
+                "next": null
+            },
+            "carta": {
+                "speaker": "Mordomo",
+                "text": "O lacre da família. Entre, e espere na biblioteca. Não toque em nada.",
+                "set": {
+                    "entrou_mansao": true
+                },
+                "next": null
+            },
+            "dentro": {
+                "speaker": "Mordomo",
+                "text": "A biblioteca é pelo portão, senhorita.",
+                "next": null
+            }
+        },
+        "entries": [
+            {
+                "if": {
+                    "flag": "entrou_mansao"
+                },
+                "node": "dentro"
+            },
+            {
+                "if": {
+                    "flag": "falou_mordomo"
+                },
+                "node": "escolha"
+            }
+        ]
+    },
+    "biblioteca_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "\"Não toque em nada.\" Claro.",
+                "next": null,
+                "set": {
+                    "viu_biblioteca": true
+                }
+            }
+        }
+    },
+    "gaveta_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Um documento com o selo D'Artois... e uma chave de latão no fundo.",
+                "next": null
+            }
+        }
+    },
+    "carta_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Seis pedaços, uma só frase no fim: o salão, diante do quadro.",
+                "next": null
+            }
+        }
+    },
+    "salao_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "O salão. Mais luz numa sala do que em toda a minha rua.",
+                "next": null,
+                "set": {
+                    "viu_salao": true
+                }
+            }
+        }
+    },
+    "quadro_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "A família D'Artois, pintada como se fosse eterna.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Tem alguém atrás de mim.",
+                "next": null
+            }
+        }
+    },
+    "edmund": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Edmund",
+                "text": "Não costumo encontrar desconhecidas olhando para o quadro da minha família.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Geneviève. Vim devolver um lenço.",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Edmund",
+                "text": "Edmund D'Artois. Fique o tempo que quiser diante dele. Poucos olham de verdade.",
+                "next": null,
+                "set": {
+                    "conheceu_edmund": true
+                }
+            }
+        }
+    },
+    "beatrice": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Beatrice",
+                "text": "Edmund, você traz qualquer pessoa para o salão agora?",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Edmund",
+                "text": "Beatrice, minha prima. Ela é sempre assim, não se preocupe.",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Beatrice",
+                "text": "Uma moça de avental na casa dos D'Artois. Que curioso.",
+                "next": "n3"
+            },
+            "n3": {
+                "speaker": "Geneviève",
+                "text": "Já estou de saída. Boa noite.",
+                "next": null,
+                "set": {
+                    "cap1_fim": true
+                }
+            }
         }
     }
 }

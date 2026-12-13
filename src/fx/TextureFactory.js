@@ -6,7 +6,7 @@
 export const FRAME_W = 96;
 export const FRAME_H = 192;
 
-function rng (seed) {
+export function rng (seed) {
     // Gerador pseudoaleatório determinístico: a arte sai igual em toda execução.
     let s = seed >>> 0;
     return () => {
@@ -15,7 +15,7 @@ function rng (seed) {
     };
 }
 
-function canvas (scene, key, w, h, draw) {
+export function canvas (scene, key, w, h, draw) {
     if (scene.textures.exists(key)) { return scene.textures.get(key); }
     const tex = scene.textures.createCanvas(key, w, h);
     const ctx = tex.getContext();
@@ -24,16 +24,16 @@ function canvas (scene, key, w, h, draw) {
     return tex;
 }
 
-function grey (v, a = 1) { return `rgba(${v},${v},${v},${a})`; }
+export function grey (v, a = 1) { return `rgba(${v},${v},${v},${a})`; }
 
-function ellipse (ctx, x, y, rx, ry, fill) {
+export function ellipse (ctx, x, y, rx, ry, fill) {
     ctx.fillStyle = fill;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
 }
 
-function limb (ctx, x1, y1, x2, y2, width, color) {
+export function limb (ctx, x1, y1, x2, y2, width, color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
@@ -209,9 +209,30 @@ function drawPerson (ctx, ox, spec, pose) {
             ctx.beginPath(); ctx.arc(cx + 9, headY - 2, 4, 0, Math.PI * 2); ctx.stroke();
         }
     }
+    // Chapéus (capítulo 1): boné de operário, chapéu-coco, cartola, chapéu de senhora
+    const hatC = spec.hatColor || grey(14);
+    if (spec.hat === 'cap') {
+        ctx.fillStyle = hatC;
+        ctx.beginPath(); ctx.ellipse(cx, headY - 10, 15, 8, 0, Math.PI, 0); ctx.fill();
+        ctx.fillRect(cx + 6, headY - 11, 16, 4);
+    } else if (spec.hat === 'bowler') {
+        ctx.fillStyle = hatC;
+        ctx.beginPath(); ctx.ellipse(cx, headY - 11, 12, 11, 0, Math.PI, 0); ctx.fill();
+        ctx.fillRect(cx - 18, headY - 12, 36, 4);
+    } else if (spec.hat === 'top') {
+        ctx.fillStyle = hatC;
+        ctx.fillRect(cx - 11, headY - 38, 22, 28);
+        ctx.fillRect(cx - 18, headY - 12, 36, 4);
+        ctx.fillStyle = grey(200, 0.25); ctx.fillRect(cx + 8, headY - 36, 2, 24);
+    } else if (spec.hat === 'lady') {
+        ctx.fillStyle = hatC;
+        ctx.beginPath(); ctx.ellipse(cx - 1, headY - 13, 22, 5, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx - 2, headY - 18, 11, 8, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = grey(220); ctx.fillRect(cx - 12, headY - 18, 6, 3);
+    }
 }
 
-function sheet (scene, key, spec, frames) {
+export function sheet (scene, key, spec, frames) {
     const tex = canvas(scene, key, FRAME_W * frames.length, FRAME_H, (ctx) => {
         frames.forEach(([ , pose ], i) => drawPerson(ctx, i * FRAME_W, spec, pose));
     });
@@ -220,7 +241,7 @@ function sheet (scene, key, spec, frames) {
     });
 }
 
-const cycle = (prefix, n, extra) => Array.from({ length: n }, (_, i) => [ `${prefix}-${i}`, { phase: (i / n) * Math.PI * 2, ...extra(i) } ]);
+export const cycle = (prefix, n, extra) => Array.from({ length: n }, (_, i) => [ `${prefix}-${i}`, { phase: (i / n) * Math.PI * 2, ...extra(i) } ]);
 
 function characterSheets (scene) {
     const ANNE = { kind: 'woman', blouse: '#bdbdbd', skirt: '#3a3a3a', hair: '#5a5a5a', shortHair: true };

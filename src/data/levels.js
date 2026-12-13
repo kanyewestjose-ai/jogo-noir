@@ -7,6 +7,7 @@
 export const LEVELS = {
     redacao: {
         name: 'Redação do jornal · Fleet Street, 23h50',
+        intro: 'intro', introFlag: 'viu_intro',
         width: 3000,
         ambient: 0x666666,
         weather: { lightning: true },
@@ -40,10 +41,246 @@ export const LEVELS = {
             { id: 'anne', texture: 'anne', x: 1250, dialogue: 'anne', flipX: false }
         ],
         boss: { from: 2560, to: 620, waitMs: 2200 },
-        exits: { saida: { x: 170, requires: { item: 'artigo' }, lockedText: 'Ainda não. O artigo não está pronto.' } },
+        exits: { saida: { x: 170, requires: { item: 'artigo' }, lockedText: 'Ainda não. O artigo não está pronto.', to: 'fleet_street', setFlag: 'cena1_concluida' } },
         pickups: [ { id: 'caderno', item: 'caderno', x: 440, label: 'Pegar caderno' } ],
         writeDesk: { x: 1380 },
         hideSpots: [ { id: 'arquivo', x: 1720 }, { id: 'cortina', x: 610 } ],
         checkpoint: { x: 440 }
+    },
+
+    // ------------------------------------------------------------ Cena 2: Fleet Street
+    fleet_street: {
+        name: 'Fleet Street · Londres, meia-noite',
+        theme: 'street', sky: 'cidade', facade: 'fachada_londres', floor: 'calcada',
+        width: 3200,
+        ambient: 0x5a5a5a,
+        weather: { rain: true, fog: true, lightning: true },
+        quest: 'cena2', intro: 'rua_intro', introFlag: 'viu_rua',
+        spawns: { inicio: { x: 240 } },
+        walls: [ { x: 0, w: 60 } ],
+        props: [
+            { id: 'porta_jornal', texture: 'porta_jornal', x: 150, layer: 'back', inspect: 'A porta do jornal. Lá dentro, a Anne ainda deve estar tremendo.' },
+            { id: 'lampiao1', texture: 'lampiao', x: 520, layer: 'back' },
+            { id: 'placa', texture: 'placa_rua', x: 760, layer: 'back', inspect: 'Fleet Street. A rua onde as palavras viram dinheiro, e o dinheiro decide as palavras.' },
+            { id: 'lampiao2', texture: 'lampiao', x: 1320, layer: 'back' },
+            { id: 'carruagem', texture: 'carruagem', x: 1760, layer: 'back', inspect: 'Uma carruagem preta. Na porta, um brasão que eu já vi no meu caderno.' },
+            { id: 'lampiao3', texture: 'lampiao', x: 2200, layer: 'back' },
+            { id: 'lampiao4', texture: 'lampiao', x: 2900, layer: 'back' }
+        ],
+        lights: [
+            { x: 520, y: 260, radius: 360, intensity: 1.8 },
+            { x: 1320, y: 260, radius: 360, intensity: 1.8 },
+            { x: 2200, y: 260, radius: 360, intensity: 1.8 },
+            { x: 2900, y: 260, radius: 360, intensity: 1.8 },
+            { x: 1760, y: 480, radius: 300, intensity: 0.9, flicker: false }
+        ],
+        npcs: [
+            { id: 'jornaleiro', texture: 'jornaleiro', x: 1060, dialogue: 'jornaleiro', flipX: true, scale: 0.92 },
+            { id: 'passante', texture: 'passante', x: 2500, dialogue: 'passante', flipX: true }
+        ],
+        pickups: [ { id: 'carta', item: 'carta_lacrada', x: 1880, label: 'Pegar o envelope', texture: 'envelope', y: 652, if: { flag: 'falou_jornaleiro' }, closeup: 'closeup_carta_lacrada' } ],
+        exits: { estacao: { x: 3120, label: 'Ir para a estação', to: 'estacao', requires: { item: 'carta_lacrada' }, lockedText: 'Antes, quero saber o que caiu daquela carruagem.' } },
+        checkpoint: { x: 240 }
+    },
+
+    // ------------------------------------------------------------ Cena 3: estação
+    estacao: {
+        name: 'Estação de Euston · Londres',
+        theme: 'interior', wall: 'parede_estacao', floor: 'calcada',
+        width: 2400,
+        ambient: 0x6a6a6a,
+        weather: { lightning: false },
+        windows: [],
+        quest: 'cena3', intro: 'estacao_intro', introFlag: 'viu_estacao', enterFlag: 'chegou_estacao',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 } ],
+        props: [
+            { id: 'bilheteria', texture: 'bilheteria', x: 620, layer: 'back',
+                use: { label: 'Comprar bilhete', give: 'bilhete_trem', once: 'comprou_bilhete', say: 'Terceira classe para Manchester. Quase todo o meu salário da semana.', doneText: 'Já tenho o bilhete.' } },
+            { id: 'banco', texture: 'banco_estacao', x: 1120, layer: 'front', inspect: 'Um banco frio. Hoje não dá tempo de sentar.' },
+            { id: 'vagao', texture: 'vagao', x: 1900, layer: 'back' }
+        ],
+        lights: [
+            { x: 620, y: 300, radius: 360, intensity: 1.6 },
+            { x: 1300, y: 200, radius: 500, intensity: 1.2, flicker: false },
+            { x: 1900, y: 320, radius: 420, intensity: 1.4 }
+        ],
+        npcs: [ { id: 'passageiro', texture: 'passante', x: 1380, dialogue: 'passageiro', flipX: true } ],
+        exits: { trem: { x: 1900, label: 'Embarcar', to: 'salford_rua', travel: true, setFlag: 'embarcou', requires: { item: 'bilhete_trem' }, lockedText: 'Sem bilhete, o fiscal me põe para fora no primeiro vagão.' } },
+        checkpoint: { x: 200 }
+    },
+
+    // ------------------------------------------------------------ Cena 4: Salford
+    salford_rua: {
+        name: 'Salford · Manchester, amanhecer',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_salford', floor: 'calcada',
+        width: 2600,
+        ambient: 0x707070,
+        weather: { rain: true, fog: true },
+        quest: 'cena4', intro: 'salford_intro', introFlag: 'viu_salford',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 } ],
+        props: [
+            { id: 'lampiao1', texture: 'lampiao', x: 420, layer: 'back' },
+            { id: 'banca', texture: 'banca_pao', x: 760, layer: 'back' },
+            { id: 'varal', texture: 'varal', x: 1380, layer: 'back', inspect: 'Lençóis que nunca secam direito com essa fumaça.' },
+            { id: 'lampiao2', texture: 'lampiao', x: 1900, layer: 'back' }
+        ],
+        lights: [ { x: 420, y: 260, radius: 340, intensity: 1.5 }, { x: 1900, y: 260, radius: 340, intensity: 1.5 }, { x: 760, y: 420, radius: 300, intensity: 1.0, flicker: false } ],
+        npcs: [ { id: 'vendedora', texture: 'vendedora', x: 880, dialogue: 'vendedora', flipX: true } ],
+        exits: { casa: { x: 2420, label: 'Entrar em casa', to: 'salford_casa' } },
+        checkpoint: { x: 200 }
+    },
+    salford_casa: {
+        name: 'Casa dos Rousseau · Salford',
+        theme: 'interior', wall: 'parede_casa', floor: 'piso',
+        width: 1800,
+        ambient: 0x5c5c5c,
+        weather: { lightning: false },
+        windows: [ { x: 1000, w: 200 } ],
+        enterFlag: 'chegou_casa',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 1740, w: 60 } ],
+        props: [
+            { id: 'porta', texture: 'porta', x: 130, layer: 'back' },
+            { id: 'poltrona', texture: 'poltrona', x: 480, layer: 'back', inspect: 'A poltrona do pai. Ninguém senta nela, nem o Aleksander.' },
+            { id: 'mesa_cha', texture: 'mesa_cha', x: 640, layer: 'front' },
+            { id: 'foto', texture: 'foto_parede', x: 1240, y: 420, layer: 'back',
+                use: { label: 'Pegar a fotografia', give: 'fotografia_pais', once: 'pegou_foto', closeup: 'closeup_fotografia', requires: { flag: 'falou_aleksander' }, lockedText: 'Primeiro, quero ver o Aleksander.', doneText: 'A fotografia está comigo.' } },
+            { id: 'quadro_pistas', texture: 'quadro_pistas', x: 1520, y: 440, layer: 'back',
+                use: { label: 'Ligar as pistas', puzzle: 'pistas', once: 'pistas_ligadas', after: 'pistas_fim',
+                    requires: { all: [ { item: 'carta_lacrada' }, { item: 'recorte' }, { item: 'fotografia_pais' } ] },
+                    lockedText: 'Ainda falta uma peça: a fotografia dos pais.', doneText: 'Ancoats, depois Victoria Park.' } }
+        ],
+        lights: [ { x: 640, y: 420, radius: 320, intensity: 1.8 }, { x: 1000, y: 280, radius: 380, intensity: 1.0, flicker: false }, { x: 1500, y: 420, radius: 260, intensity: 1.2 } ],
+        npcs: [ { id: 'aleksander', texture: 'aleksander', x: 860, dialogue: 'aleksander', flipX: true, scale: 0.9 } ],
+        exits: { ancoats: { x: 130, label: 'Sair para Ancoats', to: 'ancoats_rua', requires: { flag: 'pistas_ligadas' }, lockedText: 'Ainda não terminei aqui.' } },
+        checkpoint: { x: 200 }
+    },
+
+    // ------------------------------------------------------------ Cena 5: Ancoats
+    ancoats_rua: {
+        name: 'Ancoats · Manchester',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_fabrica', floor: 'calcada',
+        width: 2400,
+        ambient: 0x606060,
+        weather: { rain: false, fog: true },
+        quest: 'cena5', intro: 'ancoats_intro', introFlag: 'viu_ancoats', enterFlag: 'chegou_ancoats',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 } ],
+        props: [
+            { id: 'lampiao1', texture: 'lampiao', x: 420, layer: 'back' },
+            { id: 'fabrica', texture: 'fabrica_portao', x: 1100, layer: 'back',
+                use: { label: 'Olhar a fábrica', once: 'viu_fabrica', say: 'Foi aqui. Doze horas por dia, respirando o que não se devia respirar.', doneText: 'A fábrica onde meus pais adoeceram.' } },
+            { id: 'barris', texture: 'barris', x: 1650, layer: 'front' },
+            { id: 'lampiao2', texture: 'lampiao', x: 2000, layer: 'back' }
+        ],
+        lights: [ { x: 420, y: 260, radius: 340, intensity: 1.4 }, { x: 1100, y: 300, radius: 360, intensity: 1.0, flicker: false }, { x: 2000, y: 260, radius: 340, intensity: 1.4 } ],
+        npcs: [ { id: 'operario', texture: 'operario', x: 760, dialogue: 'operario', flipX: true } ],
+        // Depois de ver a fábrica, o ladrãozinho rouba o caderno e começa a perseguição.
+        triggers: [ { x: 1350, if: { flag: 'viu_fabrica' }, once: 'roubado', action: 'roubo' } ],
+        exits: {},
+        checkpoint: { x: 200 }
+    },
+    ancoats_becos: {
+        name: 'Becos de Ancoats',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'muro_beco', floor: 'calcada',
+        width: 4300,
+        ambient: 0x585858,
+        weather: { fog: true },
+        intro: 'chase_intro', introFlag: 'viu_chase',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 4240, w: 60 } ],
+        props: [
+            { id: 'lampiao1', texture: 'lampiao', x: 1200, layer: 'back' },
+            { id: 'lampiao2', texture: 'lampiao', x: 2600, layer: 'back' },
+            { id: 'lampiao3', texture: 'lampiao', x: 3800, layer: 'back' }
+        ],
+        lights: [ { x: 1200, y: 260, radius: 340, intensity: 1.4 }, { x: 2600, y: 260, radius: 340, intensity: 1.4 }, { x: 3800, y: 260, radius: 340, intensity: 1.4 } ],
+        // Perseguição: caixotes, barris e carroça se pulam (AGIR); varais se passam agachada.
+        chase: {
+            thief: { texture: 'ladrao', x: 700, speed: 295, endX: 4130, scale: 0.85 },
+            maxGap: 700,
+            obstacles: [
+                { x: 900, type: 'jump', texture: 'caixotes' },
+                { x: 1550, type: 'duck', texture: 'varal' },
+                { x: 2150, type: 'jump', texture: 'barris' },
+                { x: 2750, type: 'duck', texture: 'varal' },
+                { x: 3350, type: 'jump', texture: 'carroca' }
+            ],
+            caughtDialogue: 'ladrao_pego'
+        },
+        exits: { victoria: { x: 4150, label: 'Seguir para Victoria Park', to: 'victoria_portao', requires: { flag: 'recuperou_caderno' }, lockedText: 'Primeiro, o meu caderno.' } },
+        checkpoint: { x: 200 }
+    },
+
+    // ------------------------------------------------------------ Cena 6: Victoria Park
+    victoria_portao: {
+        name: 'Victoria Park · Manchester',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_mansao', floor: 'calcada',
+        width: 2200,
+        ambient: 0x6a6a6a,
+        weather: { fog: true, rain: true },
+        quest: 'cena6', enterFlag: 'chegou_victoria',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 } ],
+        props: [
+            { id: 'lampiao1', texture: 'lampiao', x: 500, layer: 'back' },
+            { id: 'lampiao2', texture: 'lampiao', x: 1100, layer: 'back' },
+            { id: 'portao', texture: 'portao', x: 1600, layer: 'back' }
+        ],
+        lights: [ { x: 500, y: 260, radius: 340, intensity: 1.6 }, { x: 1100, y: 260, radius: 340, intensity: 1.6 }, { x: 1600, y: 300, radius: 380, intensity: 1.0, flicker: false } ],
+        npcs: [ { id: 'mordomo', texture: 'mordomo', x: 1420, dialogue: 'mordomo', flipX: true } ],
+        exits: { mansao: { x: 1600, label: 'Entrar na mansão', to: 'mansao_biblioteca', requires: { flag: 'entrou_mansao' }, lockedText: 'O mordomo não vai me deixar passar assim.' } },
+        checkpoint: { x: 200 }
+    },
+    mansao_biblioteca: {
+        name: "Mansão D'Artois · Biblioteca",
+        theme: 'interior', wall: 'parede_mansao', floor: 'piso',
+        width: 2200,
+        ambient: 0x5e5e5e,
+        weather: { lightning: true },
+        windows: [ { x: 900, w: 200 } ],
+        intro: 'biblioteca_intro', introFlag: 'viu_biblioteca',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 2140, w: 60 } ],
+        props: [
+            { id: 'estante1', texture: 'estante', x: 380, layer: 'back', inspect: 'Livros em francês e em inglês. Alguns nunca foram abertos.' },
+            { id: 'estante2', texture: 'estante', x: 660, layer: 'back', inspect: 'Uma lombada sem título, gasta de tanto ser puxada.' },
+            { id: 'lareira', texture: 'lareira', x: 1150, layer: 'back', inspect: 'A lareira ainda está morna. Alguém esteve aqui há pouco.' },
+            { id: 'escrivaninha', texture: 'escrivaninha', x: 1500, layer: 'back',
+                use: { label: 'Abrir a gaveta', puzzle: 'fechadura', give: [ 'documento_dartois', 'chave_latao' ], before: 'grampo', once: 'gaveta_aberta', closeup: 'closeup_documento', after: 'gaveta_fim', doneText: 'A gaveta está vazia agora.' } },
+            { id: 'cesto', texture: 'cesto', x: 1700, layer: 'front',
+                use: { label: 'Mexer no cesto de papéis', puzzle: 'carta', give: 'carta_aberta', once: 'carta_montada', closeup: 'closeup_carta_aberta', after: 'carta_fim', doneText: 'Só sobraram cinzas e papel em branco.' } }
+        ],
+        lights: [ { x: 1500, y: 420, radius: 320, intensity: 2.0 }, { x: 1150, y: 520, radius: 320, intensity: 1.4 }, { x: 900, y: 280, radius: 380, intensity: 0.9, flicker: false } ],
+        exits: { salao: { x: 2060, label: 'Ir ao salão', to: 'mansao_salao', requires: { all: [ { flag: 'gaveta_aberta' }, { flag: 'carta_montada' } ] }, lockedText: 'Ainda tem segredos nesta biblioteca.' } },
+        checkpoint: { x: 200 }
+    },
+    mansao_salao: {
+        name: "Mansão D'Artois · Salão",
+        theme: 'interior', wall: 'parede_mansao', floor: 'piso',
+        width: 2400,
+        ambient: 0x6a6a6a,
+        weather: { lightning: true },
+        windows: [ { x: 500, w: 220 }, { x: 2000, w: 220 } ],
+        intro: 'salao_intro', introFlag: 'viu_salao',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 2340, w: 60 } ],
+        props: [
+            { id: 'quadro', texture: 'quadro_familia', x: 1200, y: 520, layer: 'back',
+                use: { label: 'Olhar o quadro', closeup: 'closeup_quadro', once: 'viu_quadro', after: 'quadro_fim', doneText: "A família D'Artois. Ninguém sorri." } },
+            { id: 'poltrona', texture: 'poltrona', x: 820, layer: 'front' },
+            { id: 'mesa_cha', texture: 'mesa_cha', x: 1650, layer: 'front' }
+        ],
+        lights: [ { x: 1200, y: 300, radius: 420, intensity: 2.2, flicker: false }, { x: 500, y: 280, radius: 360, intensity: 1.0, flicker: false }, { x: 2000, y: 280, radius: 360, intensity: 1.0, flicker: false } ],
+        npcs: [
+            { id: 'edmund', texture: 'edmund', x: 1520, dialogue: 'edmund', flipX: true, if: { flag: 'viu_quadro' } },
+            { id: 'beatrice', texture: 'beatrice', x: 1900, dialogue: 'beatrice', flipX: true, if: { flag: 'conheceu_edmund' } }
+        ],
+        // Fim do capítulo depois de falar com a Beatrice
+        endFlag: 'cap1_fim',
+        exits: {},
+        checkpoint: { x: 200 }
     }
 };

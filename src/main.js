@@ -7,6 +7,8 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { ExplorationScene } from './scenes/ExplorationScene.js';
 import { UIScene } from './scenes/UIScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
+import { OverlayScene } from './scenes/OverlayScene.js';
+import { TravelScene } from './scenes/TravelScene.js';
 
 installErrorOverlay();
 
@@ -26,7 +28,7 @@ const game = new Phaser.Game({
     },
     input: { activePointers: 3 }, // joystick + botão + mais um dedo
     render: { maxLights: 8 },
-    scene: [ BootScene, PreloadScene, MenuScene, ExplorationScene, UIScene, PauseScene ]
+    scene: [ BootScene, PreloadScene, MenuScene, ExplorationScene, UIScene, PauseScene, OverlayScene, TravelScene ]
 });
 
 if (DEBUG) {

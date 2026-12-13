@@ -3,7 +3,7 @@
 Jogo 2D noir original, em preto e branco, com câmera lateral.
 Feito em Phaser 4.3.0 + JavaScript (módulos ES), sem etapa de build. Roda no navegador e é publicado no GitHub Pages.
 
-**Estado atual:** protótipo da **Capítulo 1 · Cena 1: A redação**. A Geneviève já usa a arte desenhada aprovada (`assets/images/genevieve/`). O resto da arte ainda é provisório (gerado por código em `src/fx/TextureFactory.js`) e será trocado pelas artes definitivas.
+**Estado atual:** protótipo do **Capítulo 1 inteiro** (6 cenas). A Geneviève já usa a arte desenhada aprovada (`assets/images/genevieve/`). O resto da arte ainda é provisório (gerado por código em `src/fx/TextureFactory.js` e `src/fx/Chapter1Textures.js`) e será trocado pelas artes definitivas. As falas das cenas 2 a 6 são **rascunho** para o Henri revisar (`src/data/dialogues.json`).
 
 ## Como jogar no celular
 
@@ -20,7 +20,9 @@ Controles de toque:
 
 No computador: setas ou A/D andam, Shift corre, C ou seta para baixo agacha, E/Espaço age, I abre o caderno, Esc pausa.
 
-## O que acontece na cena
+## O que acontece no Capítulo 1
+
+### Cena 1: a redação
 
 Geneviève, que trabalha na limpeza do jornal, quer escrever seu artigo escondida na máquina de escrever da colega Anne, enquanto o chefe faz a ronda com um lampião.
 
@@ -29,6 +31,21 @@ Geneviève, que trabalha na limpeza do jornal, quer escrever seu artigo escondid
 3. Escreva o artigo na mesa da Anne. Se o chefe olhar para você, o olho no topo da tela enche; cheio, ele te pega e você volta ao carrinho.
 4. Para fugir da vista: agache atrás das mesas da frente ou esconda-se atrás do arquivo ou da cortina. A Anne também pode distrair o chefe uma vez.
 5. Com o artigo pronto, saia pela porta da escada.
+
+### Cena 2: Fleet Street
+Na rua, o menino jornaleiro conta que uma carruagem deixou cair um envelope e dá um recorte de jornal sobre os D'Artois. Pegue a carta lacrada (close-up) e siga para a estação.
+
+### Cena 3: a estação
+Compre o bilhete na bilheteria e embarque. A viagem Londres → Manchester aparece num mapa com o trem andando (toque para pular).
+
+### Cena 4: Salford
+Volte para casa, converse com o irmão Aleksander, pegue a fotografia dos pais e ligue as pistas no quadro (toque numa pista e depois no lugar a que ela leva).
+
+### Cena 5: Ancoats
+Veja a fábrica onde os pais trabalharam. Um ladrãozinho rouba o caderno e começa a perseguição pelos becos: ela corre sozinha; AGIR pula caixotes, barris e carroça; nos varais, passe agachada. A barra no topo mostra a distância; se ele se afastar demais, a perseguição recomeça.
+
+### Cena 6: Victoria Park
+O lenço do ladrão convence o mordomo. Na biblioteca: abra a gaveta trancada com o grampo (toque quando o pino passar na marca, 3 pinos) e monte a carta rasgada (arraste os 6 pedaços). No salão: olhe o quadro da família, conheça Edmund e cruze com Beatrice. Fim do capítulo.
 
 ## Testar
 
@@ -49,8 +66,9 @@ src/main.js          configuração do Phaser e lista de cenas
 src/config.js        constantes (tamanho, chão, velocidades, visão do chefe, cores)
 src/core/            lógica pura, sem Phaser: estado, inventário, missões, diálogos, save, furtividade
 src/data/            conteúdo: itens, missões, diálogos (JSON) e cenários (levels.js)
-src/scenes/          Boot, Preload, Menu, Exploration (cena lateral), UI, Pause
-src/entities/        Player (Geneviève), NPC (Anne), Boss (chefe)
+src/scenes/          Boot, Preload, Menu, Exploration (qualquer cenário lateral), UI, Pause,
+                     Overlay (close-ups e desafios), Travel (viagem de trem no mapa)
+src/entities/        Player (Geneviève), NPC (Anne, Aleksander, Edmund...), Boss (chefe)
 src/systems/         interação, áudio
 src/input/           InputState (teclado + toque) e TouchControls
 src/fx/              arte provisória, clima, visual noir e luzes
