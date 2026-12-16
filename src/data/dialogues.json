@@ -579,5 +579,76 @@
                 }
             }
         }
+    },
+    "tipografo": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "num1"
+                },
+                "node": "depois"
+            }
+        ],
+        "start": "t1",
+        "nodes": {
+            "t1": {
+                "speaker": "Tipógrafo",
+                "text": "Ainda por aqui, menina? Eu também. Os tipos de amanhã não se arrumam sozinhos.",
+                "next": "t2"
+            },
+            "t2": {
+                "speaker": "Geneviève",
+                "text": "Senhor Hobbs, o senhor sabe abrir o cadeado do porão do arquivo?",
+                "next": "t3"
+            },
+            "t3": {
+                "speaker": "Tipógrafo",
+                "text": "O arquivista anota a combinação em três lugares, porque nunca lembra. O primeiro número eu sei: é 3, como as três prensas que esta casa já teve.",
+                "next": "t4"
+            },
+            "t4": {
+                "speaker": "Tipógrafo",
+                "text": "O segundo ele marca no calendário. O terceiro... dizem que fica perto do tempo. Não conte a ninguém que fui eu.",
+                "set": {
+                    "num1": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Tipógrafo",
+                "text": "Calendário e tempo, menina. E cuidado com o lampião do chefe.",
+                "next": null
+            }
+        }
+    },
+    "porao_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "O porão do arquivo. Pilhas de jornais velhos, amarrados por ano.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Se alguém escreveu sobre a fábrica de Ancoats, está aqui embaixo.",
+                "next": null
+            }
+        }
+    },
+    "edicao_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Março de 1894. Dois operários mortos, pulmões queimados pelos vapores. A fábrica é dos D'Artois.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Agora tenho fatos, não só raiva. Hora de escrever.",
+                "next": null
+            }
+        }
     }
 }

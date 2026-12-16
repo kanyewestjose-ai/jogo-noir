@@ -433,15 +433,57 @@ async function playChapter (page) {
     check('Agachada atrás da mesa, o chefe não vê', safe.h && safe.susp === 0, JSON.stringify(safe));
     await page.keyboard.press('KeyC'); await sleep(200);
 
+    // Mesa sem a edição antiga pede o porão
+    await bossAway(page);
+    await teleport(page, 1380); await interact(page);
+    check('Mesa pede provas do porão', (await toast(page)).includes('porão'), await toast(page));
+
+    // Cadeado do porão: sem os números não abre
+    await teleport(page, 1580); await interact(page);
+    check('Cadeado pede os três números', (await toast(page)).includes('três números'), await toast(page));
+    await teleport(page, 2700); await interact(page);
+    await finishDialogue(page);
+    check('Tipógrafo dá o primeiro número', await flag(page, 'num1'));
+    await teleport(page, 1130); await interact(page); await sleep(900);
+    check('Calendário dá o segundo número', await flag(page, 'num2'));
+    await teleport(page, 2230); await interact(page); await sleep(900);
+    check('Relógio dá o terceiro número', await flag(page, 'num3'));
+    await teleport(page, 1580); await interact(page);
+    await waitOverlay(page, 'cadeado');
+    check('Cadeado abre o desafio de números', true);
+    await page.evaluate(() => window.__game.scene.getScene('Overlay').cancel());
+    await waitFor(page, () => !window.__game.scene.isActive('Overlay'), null, 8000); await sleep(200);
+    check('Voltar fecha o cadeado sem abrir', !(await flag(page, 'cadeado_aberto')));
+    await interact(page);
+    await waitOverlay(page, 'cadeado');
+    await shot(page, '07b-cadeado');
+    await page.evaluate(() => window.__game.scene.getScene('Overlay').solveForTest());
+    await waitLevel(page, 'porao');
+    check('Cadeado certo leva ao porão', await flag(page, 'cadeado_aberto'));
+    await teleport(page, 1320); await interact(page); await sleep(900);
+    await waitOverlay(page, 'closeup');
+    await shot(page, '07c-edicao-1894');
+    await closeOverlay(page);
+    await finishDialogue(page);
+    check('Porão: acha a edição de 1894', await has(page, 'edicao_antiga'));
+    await teleport(page, 130); await interact(page);
+    await waitLevel(page, 'redacao');
+    const up = await ex(page, () => window.__game.scene.getScene('Exploration').player.x);
+    check('Volta do porão pela porta certa', Math.abs(up - 1580) < 5, 'x=' + up.toFixed(0));
+
     // Anne distrai o chefe
     await teleport(page, 1250);
     await interact(page);
     await finishDialogue(page, [ 0 ]);
     check('Anne distrai o chefe', await ex(page, () => window.__game.scene.getScene('Exploration').boss.distracted));
 
-    // Escrever o artigo
+    // Escrever o artigo: antes, escolher os 3 fatos verdadeiros
     await teleport(page, 1380);
-    await interact(page); await sleep(300);
+    await interact(page);
+    await waitOverlay(page, 'fatos');
+    await shot(page, '07d-fatos');
+    await closeOverlay(page); await sleep(300);
+    check('Fatos escolhidos', await flag(page, 'fatos_escolhidos'));
     check('Começa a escrever na máquina', (await ex(page, () => window.__game.scene.getScene('Exploration').player.state)) === 'writing');
     check('Mesa provisória some enquanto ela escreve (a arte traz a própria mesa)', await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return s.player.anims.currentAnim.key === 'gen-write' && !s.propImages.mesa_anne.visible; }));
     await sleep(800);

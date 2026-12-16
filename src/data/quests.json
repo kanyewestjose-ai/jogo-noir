@@ -17,6 +17,20 @@
                 }
             },
             {
+                "id": "cadeado",
+                "text": "Descubra os três números do cadeado do porão",
+                "done": {
+                    "flag": "cadeado_aberto"
+                }
+            },
+            {
+                "id": "edicao",
+                "text": "Ache no porão a edição antiga sobre a fábrica",
+                "done": {
+                    "item": "edicao_antiga"
+                }
+            },
+            {
                 "id": "escrever",
                 "text": "Escreva o artigo na máquina da Anne sem o chefe ver",
                 "done": {

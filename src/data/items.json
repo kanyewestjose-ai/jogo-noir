@@ -75,5 +75,12 @@
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_carta_aberta"
+    },
+    "edicao_antiga": {
+        "name": "Edição de março de 1894",
+        "description": "Jornal velho do porão do arquivo. Fala de dois operários mortos na fábrica de alúmen dos D'Artois, em Ancoats.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_edicao"
     }
 }

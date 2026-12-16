@@ -11,7 +11,7 @@ export const LEVELS = {
         width: 3000,
         ambient: 0x666666,
         weather: { lightning: true },
-        spawns: { inicio: { x: 300 } },
+        spawns: { inicio: { x: 300 }, porao: { x: 1580 } },
         walls: [ { x: 0, w: 70 } ],
         // Janelas: aberturas na parede por onde se vê a cidade e a chuva (centro x, largura).
         windows: [ { x: 760, w: 220 }, { x: 1890, w: 220 } ],
@@ -21,10 +21,18 @@ export const LEVELS = {
             { id: 'cortina', texture: 'cortina', x: 610, layer: 'back' },
             { id: 'janela1', x: 760, inspect: 'Chuva sobre Fleet Street. Daqui de cima, a cidade parece um jornal molhado: só manchetes apagadas.', radius: 120 },
             { id: 'mesa_a', texture: 'mesa_frente', x: 980, layer: 'front', cover: 150 },
+            { id: 'calendario', texture: 'calendario', x: 1130, y: 380, layer: 'back',
+                use: { label: 'Olhar o calendário', once: 'num2', say: 'Outubro de 1905. Um dia circulado a lápis: 7. Embaixo, a letra do arquivista: "o segundo".', doneText: 'O segundo número é 7.' } },
             { id: 'mesa_anne', texture: 'mesa_anne', x: 1380, layer: 'back' },
+            // Porão do arquivo: cadeado de 3 números (3 com o tipógrafo, 7 no calendário, 2 atrás do relógio)
+            { id: 'porta_porao', texture: 'porta', x: 1580, layer: 'back',
+                use: { label: 'Descer ao porão', puzzle: 'cadeado', puzzleData: { code: [ 3, 7, 2 ] }, once: 'cadeado_aberto', goto: 'porao',
+                    requires: { all: [ { flag: 'num1' }, { flag: 'num2' }, { flag: 'num3' } ] },
+                    lockedText: 'Um cadeado de três números. Ainda não sei todos. O tipógrafo talvez saiba.' } },
             { id: 'arquivo', texture: 'arquivo', x: 1720, layer: 'back', hide: true },
             { id: 'mesa_b', texture: 'mesa_frente', x: 2010, layer: 'front', cover: 150 },
-            { id: 'relogio', texture: 'relogio', x: 2230, layer: 'back', inspect: 'Onze e cinquenta. O chefe sempre sai à meia-noite em ponto.' },
+            { id: 'relogio', texture: 'relogio', x: 2230, layer: 'back',
+                use: { label: 'Olhar o relógio', once: 'num3', say: 'Onze e cinquenta. Atrás do pêndulo, um papel colado: "o último: 2".', doneText: 'O último número é 2. O chefe sai à meia-noite em ponto.' } },
             { id: 'mesa_c', texture: 'mesa_frente', x: 2380, layer: 'front', cover: 150 },
             { id: 'porta_chefe', texture: 'porta_chefe', x: 2600, layer: 'back', inspect: 'A sala do chefe. A luz por trás do vidro diz que ele ainda está acordado.' },
             { id: 'prensa', texture: 'prensa', x: 2850, layer: 'back', inspect: 'A prensa dorme. Amanhã cedo ela vai imprimir as palavras dos outros. Um dia, as minhas.', solid: 260 }
@@ -38,14 +46,51 @@ export const LEVELS = {
             { x: 2600, y: 420, radius: 240, intensity: 1.4 }
         ],
         npcs: [
-            { id: 'anne', texture: 'anne', x: 1250, dialogue: 'anne', flipX: false }
+            { id: 'anne', texture: 'anne', x: 1250, dialogue: 'anne', flipX: false },
+            { id: 'tipografo', texture: 'tipografo', x: 2700, dialogue: 'tipografo', flipX: true }
         ],
         boss: { from: 2560, to: 620, waitMs: 2200 },
         exits: { saida: { x: 170, requires: { item: 'artigo' }, lockedText: 'Ainda não. O artigo não está pronto.', to: 'fleet_street', setFlag: 'cena1_concluida' } },
         pickups: [ { id: 'caderno', item: 'caderno', x: 440, label: 'Pegar caderno' } ],
-        writeDesk: { x: 1380 },
+        // Antes de escrever: provas do porão e escolher, entre 6 anotações, as 3 verdadeiras.
+        writeDesk: {
+            x: 1380,
+            needs: { item: 'edicao_antiga' }, needsText: 'Sem provas, é só opinião. Preciso de alguma notícia antiga sobre a fábrica: o porão do arquivo.',
+            facts: [
+                { text: 'Em março de 1894, dois operários morreram dos pulmões.', true: true },
+                { text: "A fábrica de alúmen de Ancoats é dos D'Artois.", true: true },
+                { text: 'Os vapores já tinham sido denunciados antes das mortes.', true: true },
+                { text: 'A fábrica fechou depois das mortes.', true: false },
+                { text: 'As famílias receberam indenização.', true: false },
+                { text: 'A polícia investigou os donos.', true: false }
+            ]
+        },
         hideSpots: [ { id: 'arquivo', x: 1720 }, { id: 'cortina', x: 610 } ],
         checkpoint: { x: 440 }
+    },
+
+    porao: {
+        name: 'Porão do arquivo · Fleet Street',
+        theme: 'interior', wall: 'parede_estacao', floor: 'piso',
+        width: 1800,
+        ambient: 0x4a4a4a,
+        weather: { lightning: false },
+        windows: [],
+        intro: 'porao_intro', introFlag: 'viu_porao',
+        spawns: { inicio: { x: 220 } },
+        walls: [ { x: 0, w: 60 }, { x: 1740, w: 60 } ],
+        props: [
+            { id: 'porta', texture: 'porta', x: 130, layer: 'back' },
+            { id: 'estante1', texture: 'estante', x: 420, layer: 'back', inspect: '1880 a 1889. Eleições, naufrágios, a rainha. Nada de Ancoats.' },
+            { id: 'estante2', texture: 'estante', x: 720, layer: 'back', inspect: '1890 a 1893. Muito papel e pouca coragem.' },
+            { id: 'arquivo2', texture: 'arquivo', x: 1000, layer: 'back', inspect: 'Gavetas de fotografias. Ninguém escreveu os nomes atrás.' },
+            { id: 'pilha', texture: 'caixotes', x: 1320, layer: 'front',
+                use: { label: 'Procurar 1894', give: 'edicao_antiga', once: 'achou_edicao', closeup: 'closeup_edicao', after: 'edicao_fim', doneText: 'O resto da pilha é só poeira.' } },
+            { id: 'estante3', texture: 'estante', x: 1580, layer: 'back', inspect: '1895 em diante. Ainda cheira a tinta.' }
+        ],
+        lights: [ { x: 1320, y: 420, radius: 300, intensity: 1.8 }, { x: 420, y: 420, radius: 260, intensity: 1.0 } ],
+        exits: { subir: { x: 130, label: 'Subir para a redação', to: 'redacao', spawn: 'porao' } },
+        checkpoint: { x: 220 }
     },
 
     // ------------------------------------------------------------ Cena 2: Fleet Street
