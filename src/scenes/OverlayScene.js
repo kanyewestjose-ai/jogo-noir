@@ -7,6 +7,8 @@ import { COLORS, FONT } from '../config.js';
 //   mode 'pistas'    ligar cada pista ao lugar certo com um fio (3 pares)
 //   mode 'fechadura' abrir a gaveta com o grampo: tocar quando o pino passa na marca (3 pinos)
 //   mode 'carta'     arrastar 6 pedaços da carta rasgada até o lugar certo
+//   mode 'cadeado'   girar 3 rodas de números até a combinação (data.code)
+//   mode 'fatos'     marcar, entre as anotações (data.facts), só as verdadeiras
 export class OverlayScene extends Phaser.Scene {
     constructor () { super('Overlay'); }
 
@@ -22,7 +24,7 @@ export class OverlayScene extends Phaser.Scene {
         this.add.rectangle(width / 2, height / 2, width, height, COLORS.black, 0.9).setInteractive();
         this.add.image(width / 2, height / 2, 'grain').setDisplaySize(width, height).setAlpha(0.05);
         const mode = this.data_.mode;
-        if (mode === 'closeup') { this._closeup(); } else if (mode === 'pistas') { this._pistas(); } else if (mode === 'fechadura') { this._fechadura(); } else if (mode === 'carta') { this._carta(); } else { throw new Error('Overlay desconhecido: ' + mode); }
+        if (mode === 'closeup') { this._closeup(); } else if (mode === 'pistas') { this._pistas(); } else if (mode === 'fechadura') { this._fechadura(); } else if (mode === 'carta') { this._carta(); } else if (mode === 'cadeado') { this._cadeado(); } else if (mode === 'fatos') { this._fatos(); } else { throw new Error('Overlay desconhecido: ' + mode); }
         this.cameras.main.fadeIn(250, 0, 0, 0);
     }
 
@@ -31,6 +33,19 @@ export class OverlayScene extends Phaser.Scene {
         if (this.closed) { return; }
         this.closed = true;
         this.time.delayedCall(0, () => this.data_.onDone?.());
+    }
+
+    // Desiste do desafio sem resolver: o jogo volta e nada muda.
+    cancel () {
+        if (this.closed) { return; }
+        this.closed = true;
+        this.time.delayedCall(0, () => this.data_.onDone?.(true));
+    }
+
+    _backButton () {
+        const b = this.add.text(40, 40, '✕ Voltar', { fontFamily: FONT, fontSize: '28px', color: '#bdbdbd', backgroundColor: '#00000088', padding: { x: 14, y: 10 } }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
+        b.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.cancel());
+        return b;
     }
 
     // Só para testes automáticos (?debug=1): resolve o desafio aberto.
@@ -234,5 +249,92 @@ export class OverlayScene extends Phaser.Scene {
         });
         this.debug = { pieces };
         this.solver = () => { for (const img of pieces) { if (!img.getData('done')) { snap(img); } } };
+    }
+
+    // ---------------------------------------------------------------- cadeado de números
+    _cadeado () {
+        const { width, height } = this.scale;
+        const code = this.data_.code ?? [ 0, 0, 0 ];
+        this._title('O cadeado do porão');
+        const hint = this._hint('Toque nas setas para girar cada roda. Depois, em Abrir.');
+        const digits = code.map(() => 0);
+        const cy = height / 2 - 20;
+        this.add.rectangle(width / 2, cy, 520, 300, 0x2a2a2a).setStrokeStyle(4, 0x9a9a9a);
+        this.add.arc(width / 2, cy - 190, 90, 180, 360, false).setStrokeStyle(14, 0x8a8a8a);  // alça
+        const texts = [];
+        const arrow = (x, y, label, fn) => {
+            const b = this.add.rectangle(x, y, 120, 64, 0x4a4a4a).setStrokeStyle(2, 0xbdbdbd).setInteractive({ useHandCursor: true });
+            this.add.text(x, y, label, { fontFamily: FONT, fontSize: '34px', color: '#ffffff' }).setOrigin(0.5);
+            b.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, fn);
+            return b;
+        };
+        code.forEach((_, i) => {
+            const x = width / 2 + (i - (code.length - 1) / 2) * 150;
+            this.add.rectangle(x, cy, 110, 110, 0xd8d8d8).setStrokeStyle(3, 0x111111);
+            texts.push(this.add.text(x, cy, '0', { fontFamily: FONT, fontSize: '64px', color: '#111111' }).setOrigin(0.5));
+            const turn = (d) => { if (this.closed) { return; } digits[i] = (digits[i] + d + 10) % 10; texts[i].setText(String(digits[i])); };
+            arrow(x, cy - 100, '▲', () => turn(1));
+            arrow(x, cy + 100, '▼', () => turn(-1));
+        });
+        let opened = false;
+        const open = () => {
+            if (opened || this.closed) { return; }
+            if (digits.every((d, i) => d === code[i])) {
+                opened = true;
+                hint.setText('Clique. O cadeado cedeu.');
+                this.time.delayedCall(900, () => this.finish());
+            } else {
+                hint.setText('Não abriu. Talvez eu tenha errado um número.');
+                this.cameras.main.shake(100, 0.003);
+            }
+        };
+        const btn = this.add.rectangle(width / 2, height - 110, 240, 70, 0xe8e8e8).setStrokeStyle(3, 0x111111).setInteractive({ useHandCursor: true });
+        this.add.text(width / 2, height - 110, 'Abrir', { fontFamily: FONT, fontSize: '34px', color: '#111111' }).setOrigin(0.5);
+        btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, open);
+        this._backButton();
+        this.debug = { digits, texts };
+        this.solver = () => { code.forEach((d, i) => { digits[i] = d; texts[i].setText(String(d)); }); open(); this.time.delayedCall(0, () => this.finish()); };
+    }
+
+    // ---------------------------------------------------------------- escolher os fatos do artigo
+    _fatos () {
+        const { width } = this.scale;
+        const facts = this.data_.facts ?? [];
+        const need = facts.filter(f => f.true).length;
+        this._title('O que vai no artigo?', 50);
+        const hint = this._hint(`Marque só os ${need} fatos que eu posso provar.`);
+        const picked = new Set();
+        const cards = facts.map((f, i) => {
+            const x = width / 2 + (i % 2 === 0 ? -300 : 300);
+            const y = 160 + Math.floor(i / 2) * 140;
+            const bg = this.add.rectangle(x, y, 560, 110, 0xd8d8d8).setStrokeStyle(3, 0x222222).setInteractive({ useHandCursor: true });
+            this.add.text(x, y, f.text, { fontFamily: FONT, fontSize: '23px', color: '#111111', align: 'center', wordWrap: { width: 520 } }).setOrigin(0.5);
+            bg.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+                if (this.closed) { return; }
+                if (picked.has(i)) { picked.delete(i); bg.setFillStyle(0xd8d8d8).setStrokeStyle(3, 0x222222); } else { picked.add(i); bg.setFillStyle(0xffffff).setStrokeStyle(6, 0x000000); }
+            });
+            return bg;
+        });
+        let ok = false;
+        const check = () => {
+            if (ok || this.closed) { return; }
+            const right = picked.size === need && [ ...picked ].every(i => facts[i].true);
+            if (right) {
+                ok = true;
+                hint.setText('Só o que eu posso provar. Agora, a máquina.');
+                this.time.delayedCall(1000, () => this.finish());
+            } else if (picked.size !== need) {
+                hint.setText(`Escolha exatamente ${need}.`);
+            } else {
+                hint.setText('Um desses eu não posso provar. A edição de 1894 diz o quê, mesmo?');
+                this.cameras.main.shake(100, 0.003);
+            }
+        };
+        const btn = this.add.rectangle(width / 2, 590, 260, 64, 0xe8e8e8).setStrokeStyle(3, 0x111111).setInteractive({ useHandCursor: true });
+        this.add.text(width / 2, 590, 'Escrever', { fontFamily: FONT, fontSize: '32px', color: '#111111' }).setOrigin(0.5);
+        btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, check);
+        this._backButton();
+        this.debug = { cards, picked };
+        this.solver = () => { picked.clear(); facts.forEach((f, i) => { if (f.true) { picked.add(i); } }); check(); this.time.delayedCall(0, () => this.finish()); };
     }
 }

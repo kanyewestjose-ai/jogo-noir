@@ -54,6 +54,11 @@ export function registerLogicTests (data) {
             g.setFlag('falou_anne');
             expect(g.quests.currentObjectiveText()).toBe('Pegue seu caderno no carrinho de limpeza');
             g.giveItem('caderno');
+            expect(g.quests.currentObjectiveText()).toBe('Descubra os três números do cadeado do porão');
+            g.setFlag('cadeado_aberto');
+            expect(g.quests.currentObjectiveText()).toBe('Ache no porão a edição antiga sobre a fábrica');
+            g.giveItem('edicao_antiga');
+            expect(g.quests.currentObjectiveText()).toBe('Escreva o artigo na máquina da Anne sem o chefe ver');
             g.giveItem('artigo');
             expect(g.quests.currentObjectiveText()).toBe('Saia da redação pela porta da escada');
             g.setFlag('cena1_concluida');
@@ -174,7 +179,12 @@ export function registerLogicTests (data) {
             const s = newSession();
             s.newGame();
             const talk = (id) => { const r = s.createDialogue(id); let v = r.start(); let guard = 0; while (v && guard++ < 50) { v = v.choices.length ? r.choose(0) : r.next(); } };
-            talk('anne'); s.giveItem('caderno'); s.giveItem('artigo'); s.setFlag('cena1_concluida');
+            talk('anne'); s.giveItem('caderno'); talk('tipografo'); s.setFlag('num2'); s.setFlag('num3');
+            expect(checkCondition(LEVELS.redacao.props.find(p => p.id === 'porta_porao').use.requires, s.state)).toBe(true);
+            s.setFlag('cadeado_aberto'); s.giveItem('edicao_antiga');
+            expect(checkCondition(LEVELS.redacao.writeDesk.needs, s.state)).toBe(true);
+            expect(LEVELS.redacao.writeDesk.facts.filter(f => f.true).length).toBe(3);
+            s.giveItem('artigo'); s.setFlag('cena1_concluida');
             expect(s.quests.status('cena1')).toBe('done');
             s.quests.start('cena2'); talk('jornaleiro'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
             expect(s.quests.status('cena2')).toBe('done');

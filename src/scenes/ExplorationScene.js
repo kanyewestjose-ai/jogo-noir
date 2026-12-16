@@ -34,6 +34,7 @@ export class ExplorationScene extends Phaser.Scene {
         this.inputState = this.registry.get('input');
         this.levelId = data.level ?? 'redacao';
         this.fromSave = Boolean(data.fromSave);
+        this.spawnId = data.spawn ?? 'inicio';
         this.level = LEVELS[this.levelId];
         if (!this.level) { throw new Error('Cenário inexistente: ' + this.levelId); }
         this.suspicion = 0;
@@ -64,7 +65,7 @@ export class ExplorationScene extends Phaser.Scene {
         this._buildWalls();
         this._buildProps();
 
-        const x = (this.fromSave && state.player) ? state.player.x : L.spawns.inicio.x;
+        const x = (this.fromSave && state.player) ? state.player.x : (L.spawns[this.spawnId] ?? L.spawns.inicio).x;
         this.player = new Player(this, x);
         this.lit.push(this.player);
         this.interactions = new InteractionSystem(this, this.player);
@@ -322,10 +323,19 @@ export class ExplorationScene extends Phaser.Scene {
                     if (this.player.state === 'writing') { this._stopWriting(); return; }
                     if (!this.session.check({ flag: 'falou_anne' })) { say('A mesa é da Anne. Melhor falar com ela antes.'); return; }
                     if (!this.session.inventory.has('caderno')) { say('Sem minhas anotações não sai nada. Deixei o caderno no carrinho de limpeza.'); return; }
-                    // A arte de escrever já traz cadeira, mesa e máquina: esconde a mesa provisória da Anne.
-                    this.player.startWriting(desk.x - 25);
-                    this.propImages.mesa_anne?.setVisible(false);
-                    em.emit('write:progress', this.session.state.flags.progresso_artigo ?? 0);
+                    if (desk.needs && !this.session.check(desk.needs)) { say(desk.needsText ?? 'Ainda não.'); return; }
+                    const write = () => {
+                        // A arte de escrever já traz cadeira, mesa e máquina: esconde a mesa provisória da Anne.
+                        this.player.startWriting(desk.x - 25);
+                        this.propImages.mesa_anne?.setVisible(false);
+                        em.emit('write:progress', this.session.state.flags.progresso_artigo ?? 0);
+                    };
+                    // Antes da primeira linha: escolher os fatos verdadeiros.
+                    if (desk.facts && !this.session.state.flags.fatos_escolhidos) {
+                        this.openOverlay({ mode: 'fatos', facts: desk.facts }, () => { this.session.setFlag('fatos_escolhidos'); this.session.save(); write(); });
+                        return;
+                    }
+                    write();
                 }
             });
         }
@@ -347,7 +357,10 @@ export class ExplorationScene extends Phaser.Scene {
         const u = p.use;
         const s = this.session;
         const say = (t) => s.emitter.emit('ui:message', t);
-        if (u.once && s.state.flags[u.once]) { say(u.doneText ?? 'Já fiz o que precisava aqui.'); return; }
+        if (u.once && s.state.flags[u.once]) {
+            if (u.goto) { this.goTo({ to: u.goto }); return; }  // porta já destrancada: só passa
+            say(u.doneText ?? 'Já fiz o que precisava aqui.'); return;
+        }
         if (u.requires && !s.check(u.requires)) { say(u.lockedText ?? 'Ainda não.'); return; }
         if (u.before && !s.inventory.has(u.before)) { s.giveItem(u.before); }
 
@@ -357,12 +370,14 @@ export class ExplorationScene extends Phaser.Scene {
             if (u.once) { s.setFlag(u.once); }
             this.storePlayerPosition();
             s.save();
-            const after = () => { if (u.after) { this.runDialogue(u.after); } };
+            const after = () => {
+                if (u.after) { this.runDialogue(u.after); } else if (u.goto) { this.goTo({ to: u.goto }); }
+            };
             if (u.closeup) {
                 this.openOverlay({ mode: 'closeup', texture: u.closeup, title: u.closeupTitle ?? this._closeupTitle(u) }, after);
             } else { after(); }
         };
-        if (u.puzzle) { this.openOverlay({ mode: u.puzzle }, finish); } else { this.player.act('gen-think', 700, finish); }
+        if (u.puzzle) { this.openOverlay({ ...(u.puzzleData ?? {}), mode: u.puzzle }, finish); } else { this.player.act('gen-think', 700, finish); }
     }
 
     _closeupTitle (u) {
@@ -378,12 +393,12 @@ export class ExplorationScene extends Phaser.Scene {
         if (this.scene.isActive('UI')) { this.scene.sleep('UI'); }
         this.scene.launch('Overlay', {
             ...data,
-            onDone: () => {
+            onDone: (cancelled) => {
                 this.scene.stop('Overlay');
                 this.scene.wake('UI');
                 this.scene.resume();
                 this.inputState.locked = false;
-                done?.();
+                if (!cancelled) { done?.(); }
             }
         });
         this.scene.bringToTop('Overlay');
@@ -604,7 +619,7 @@ export class ExplorationScene extends Phaser.Scene {
                 this.scene.stop('UI');
                 this.scene.start('Travel', { to: exit.to });
             } else {
-                this.scene.restart({ level: exit.to });
+                this.scene.restart({ level: exit.to, spawn: exit.spawn });
             }
         });
     }

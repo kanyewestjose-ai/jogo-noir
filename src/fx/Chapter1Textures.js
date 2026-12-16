@@ -14,6 +14,7 @@ const PEOPLE = {
     jornaleiro: { kind: 'man', coat: '#555555', hair: '#202020', hat: 'cap', hatColor: '#2a2a2a' },
     passante: { kind: 'man', coat: '#181818', hair: '#2a2a2a', hat: 'bowler' },
     operario: { kind: 'man', coat: '#3c3c3c', hair: '#202020', hat: 'cap', hatColor: '#1c1c1c', mustache: true },
+    tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
 };
 
@@ -294,6 +295,14 @@ function props (scene) {
         ellipse(ctx, 32, 44, 10, 12, grey(60)); ellipse(ctx, 58, 46, 10, 12, grey(70));
         ctx.fillStyle = grey(50); ctx.fillRect(20, 58, 24, 40); ctx.fillRect(46, 60, 24, 38);
     });
+    canvas(scene, 'calendario', 90, 120, (ctx, w, h) => {
+        ctx.fillStyle = grey(215); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(30); ctx.fillRect(0, 0, w, 24);
+        ctx.fillStyle = grey(225); ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center'; ctx.fillText('OUT 1905', w / 2, 17);
+        ctx.fillStyle = grey(90);
+        for (let r = 0; r < 5; r++) { for (let c = 0; c < 6; c++) { ctx.fillRect(8 + c * 13, 34 + r * 16, 7, 7); } }
+        ctx.strokeStyle = grey(20); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(8 + 0 * 13 + 3, 34 + 1 * 16 + 3, 8, 0, Math.PI * 2); ctx.stroke();
+    });
     canvas(scene, 'quadro_pistas', 230, 170, (ctx, w, h) => {
         ctx.fillStyle = grey(16); ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = grey(90); ctx.fillRect(8, 8, w - 16, h - 16);
@@ -391,6 +400,23 @@ function closeups (scene) {
         for (const [ x1, y1, x2, y2 ] of [ [ 230, 0, 260, h ], [ 470, 0, 440, h ], [ 0, 230, w, 220 ] ]) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } // marcas dos rasgos
         ctx.fillStyle = grey(60); for (let y = 70; y < h - 60; y += 24) { ctx.fillRect(70, y, w - 140 - (y % 4) * 20, 2); }
         ctx.fillStyle = grey(30); ctx.font = 'italic 22px Georgia'; ctx.textAlign = 'right'; ctx.fillText('— salão, diante do quadro', w - 70, h - 30);
+    });
+    paper('closeup_edicao', (ctx, w, h) => {
+        ctx.fillStyle = grey(25); ctx.textAlign = 'center';
+        ctx.font = 'bold 30px Georgia'; ctx.fillText('THE EVENING COURIER', w / 2, 56);
+        ctx.font = '16px Georgia'; ctx.fillText('Londres, terça-feira, 13 de março de 1894', w / 2, 82);
+        ctx.fillRect(60, 94, w - 120, 3);
+        ctx.font = 'bold 24px Georgia'; ctx.fillText('MAIS DOIS MORTOS NA FÁBRICA DE ALÚMEN', w / 2, 132);
+        ctx.font = 'italic 19px Georgia'; ctx.fillText("Os vapores de Ancoats, já denunciados, voltam a matar", w / 2, 162);
+        ctx.font = '17px Georgia'; ctx.textAlign = 'left';
+        const lines = [
+            "Dois operários da fábrica de alúmen da família D'Artois,",
+            'em Ancoats, morreram esta semana com os pulmões',
+            'queimados. Vizinhos dizem que os vapores foram',
+            'denunciados no ano passado. Os donos não responderam.'
+        ];
+        lines.forEach((l, i) => ctx.fillText(l, 90, 210 + i * 28));
+        ctx.fillStyle = grey(80); for (let y = 340; y < h - 30; y += 18) { ctx.fillRect(90, y, w - 180 - (y % 3) * 40, 3); }
     });
     paper('closeup_artigo', (ctx, w, h) => {
         ctx.fillStyle = grey(25); ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center'; ctx.fillText('(artigo sem assinatura)', w / 2, 60);
