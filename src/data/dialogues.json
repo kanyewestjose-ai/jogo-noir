@@ -4,7 +4,7 @@
         "nodes": {
             "i1": {
                 "speaker": "Geneviève",
-                "text": "Fleet Street, quase meia-noite. A redação dorme, e eu ainda estou com o esfregão na mão.",
+                "text": "Fleet Street, quase meia-noite. Nosso jornal sai à tarde, então a esta hora a redação dorme, e eu ainda estou com o esfregão na mão.",
                 "next": "i2"
             },
             "i2": {
@@ -124,7 +124,7 @@
         "nodes": {
             "n0": {
                 "speaker": "Jornaleiro",
-                "text": "Jornal da noite, moça? Ah, é você, a da limpeza.",
+                "text": "Primeira edição dos jornais da manhã, moça? Ah, é você, a da limpeza.",
                 "next": "n1"
             },
             "n1": {
@@ -199,7 +199,7 @@
         "nodes": {
             "n0": {
                 "speaker": "Passante",
-                "text": "Manchester? Vai chegar com o dia nascendo. Melhor dormir no vagão.",
+                "text": "Manchester? Vai chegar em London Road de madrugada, antes do sol. Melhor dormir no vagão.",
                 "next": null
             }
         }
