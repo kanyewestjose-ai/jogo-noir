@@ -6,7 +6,7 @@
 //   inspect: texto ao examinar | hide: 'Esconder-se' | cover: esconde quem está agachado atrás
 export const LEVELS = {
     redacao: {
-        name: 'Redação do jornal · Fleet Street, 23h50',
+        name: 'Redação do jornal · Fleet Street, outubro de 1905',
         intro: 'intro', introFlag: 'viu_intro',
         width: 3000,
         ambient: 0x666666,
@@ -112,7 +112,7 @@ export const LEVELS = {
 
     // ------------------------------------------------------------ Cena 4: Salford
     salford_rua: {
-        name: 'Salford · Manchester, amanhecer',
+        name: 'Salford · Lancashire, amanhecer',
         theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_salford', floor: 'calcada',
         width: 2600,
         ambient: 0x707070,
