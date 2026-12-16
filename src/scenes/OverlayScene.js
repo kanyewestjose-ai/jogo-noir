@@ -307,8 +307,9 @@ export class OverlayScene extends Phaser.Scene {
         const { width } = this.scale;
         const facts = this.data_.facts ?? [];
         const need = facts.filter(f => f.true).length;
-        this._title('O que vai no artigo?', 50);
-        const hint = this._hint(`Marque só os ${need} fatos que eu posso provar.`);
+        const D = this.data_;
+        this._title(D.title ?? 'O que vai no artigo?', 50);
+        const hint = this._hint(D.hint ?? `Marque só os ${need} fatos que eu posso provar.`);
         const picked = new Set();
         const cards = facts.map((f, i) => {
             const x = width / 2 + (i % 2 === 0 ? -300 : 300);
@@ -327,17 +328,17 @@ export class OverlayScene extends Phaser.Scene {
             const right = picked.size === need && [ ...picked ].every(i => facts[i].true);
             if (right) {
                 ok = true;
-                hint.setText('Só o que eu posso provar. Agora, a máquina.');
+                hint.setText(D.okText ?? 'Só o que eu posso provar. Agora, a máquina.');
                 this.time.delayedCall(1000, () => this.finish());
             } else if (picked.size !== need) {
                 hint.setText(`Escolha exatamente ${need}.`);
             } else {
-                hint.setText('Um desses eu não posso provar. A edição de 1894 diz o quê, mesmo?');
+                hint.setText(D.wrongText ?? 'Um desses eu não posso provar. A edição de 1894 diz o quê, mesmo?');
                 this.cameras.main.shake(100, 0.003);
             }
         };
         const btn = this.add.rectangle(width / 2, 590, 260, 64, 0xe8e8e8).setStrokeStyle(3, 0x111111).setInteractive({ useHandCursor: true });
-        this.add.text(width / 2, 590, 'Escrever', { fontFamily: FONT, fontSize: '32px', color: '#111111' }).setOrigin(0.5);
+        this.add.text(width / 2, 590, D.button ?? 'Escrever', { fontFamily: FONT, fontSize: '32px', color: '#111111' }).setOrigin(0.5);
         btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, check);
         this._backButton();
         this.debug = { cards, picked };

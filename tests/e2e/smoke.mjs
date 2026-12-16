@@ -266,7 +266,41 @@ async function playChapter (page) {
     await shot(page, '18-ancoats');
     await teleport(page, 1100); await interact(page); await sleep(900);
     check('Cena 5: vê a fábrica', await flag(page, 'viu_fabrica'));
-    await teleport(page, 1400);
+    await teleport(page, 1300); await interact(page);
+    check('Cena 5: sem falar com o operário, não entra', (await toast(page)).includes('perguntar'), await toast(page));
+    await teleport(page, 760); await interact(page);
+    await finishDialogue(page);
+    check('Cena 5: o operário conta do livro e do vigia', await flag(page, 'falou_operario'));
+    await teleport(page, 1300); await interact(page);
+    // Pátio: o vigia com o lampião
+    await waitLevel(page, 'fabrica_patio');
+    await shot(page, '18b-patio');
+    check('Pátio: o vigia faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'vigia'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1450; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 1150); await sleep(100);
+    await page.keyboard.press('KeyC'); await sleep(900);
+    const cov5 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, busy: s.busy }; });
+    check('Pátio: agachada atrás do carroção, o vigia não vê', cov5.h && !cov5.busy, JSON.stringify(cov5));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2600); await interact(page);
+    // Escritório: comparar o livro de registros
+    await waitLevel(page, 'fabrica_escritorio');
+    await teleport(page, 1050); await interact(page);
+    await waitOverlay(page, 'fatos');
+    await shot(page, '18c-registro');
+    check('Escritório: o livro pede 3 linhas', await ex(page, () => window.__game.scene.getScene('Overlay').data_.facts.filter(f => f.true).length === 3));
+    await ex(page, () => window.__game.scene.getScene('Overlay').solveForTest());
+    await waitOverlay(page, 'closeup');
+    await closeOverlay(page);
+    await finishDialogue(page);
+    check('Escritório: copiou o registro', (await flag(page, 'leu_registro')) && (await flag(page, 'copiou_registro')));
+    await teleport(page, 120); await interact(page);
+    await waitLevel(page, 'fabrica_patio');
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 2600; s.boss.mode = 'walk'; s.boss.target = 0; s.boss.facing = 1; s.suspicion = 0; });
+    await teleport(page, 120); await interact(page);
+    await waitLevel(page, 'ancoats_rua');
+    await teleport(page, 1550);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     check('Cena 5: o ladrãozinho rouba o caderno', !(await has(page, 'caderno')));
     await finishDialogue(page);
@@ -313,14 +347,21 @@ async function playChapter (page) {
     await waitFor(page, () => window.__game.scene.getScene('UI').toast.text.includes('sumiu'), null, 5000);
     await waitFor(page, () => !window.__game.scene.getScene('Exploration').busy, null, 8000);
     check('Perseguição: se ele escapa, recomeça do início', (await px(page)) < 300);
-    // Alcançar
+    // Fim do beco: perto dele, ele sobe a escada e a perseguição segue nos telhados
     await holdKey(page, 'ArrowRight', 300);
-    await place(3600, 3660);
+    await place(3950, 4125);
+    await waitLevel(page, 'ancoats_telhados');
+    check('Perseguição: segue pelos telhados', await flag(page, 'subiu_telhado'));
+    await shot(page, '19b-telhados');
+    await holdKey(page, 'ArrowRight', 300);
+    check('Telhados: o ladrão corre de novo', await ex(page, () => window.__game.scene.getScene('Exploration').chase.running));
+    // Alcançar
+    await place(3200, 3260);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     await shot(page, '20-pego');
     await finishDialogue(page);
     check('Perseguição: pega o ladrão, recupera o caderno e acha o lenço', (await has(page, 'caderno')) && (await has(page, 'lenco_brasao')) && (await flag(page, 'recuperou_caderno')));
-    await teleport(page, 4150); await interact(page);
+    await teleport(page, 3650); await interact(page);
 
     // Cena 6: Victoria Park
     await waitLevel(page, 'victoria_portao');

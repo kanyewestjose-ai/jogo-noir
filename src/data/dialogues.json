@@ -323,6 +323,14 @@
         }
     },
     "operario": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "falou_operario"
+                },
+                "node": "depois"
+            }
+        ],
         "start": "n0",
         "nodes": {
             "n0": {
@@ -338,6 +346,29 @@
             "n2": {
                 "speaker": "Operário",
                 "text": "Rousseau... lembro, sim. Gente boa. Pena o que o ar daqui fez com eles.",
+                "next": "n3"
+            },
+            "n3": {
+                "speaker": "Geneviève",
+                "text": "Alguém anotou o que aconteceu? Datas, nomes?",
+                "next": "n4"
+            },
+            "n4": {
+                "speaker": "Operário",
+                "text": "Tudo vai para o livro de registros, no escritório do fundo do pátio. O portão lateral fica só no trinco.",
+                "next": "n5"
+            },
+            "n5": {
+                "speaker": "Operário",
+                "text": "Mas o vigia Hargreaves anda com o lampião de ponta a ponta. Quando ele vier, se abaixe atrás dos caixotes ou entre num vão de porta. Eu não te disse nada.",
+                "set": {
+                    "falou_operario": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Operário",
+                "text": "Cuidado com o lampião do Hargreaves. E eu não te vi.",
                 "next": null
             }
         }
@@ -352,7 +383,7 @@
             },
             "n1": {
                 "speaker": "Geneviève",
-                "text": "Ei! Meu caderno! Volta aqui!",
+                "text": "Ei! Meu caderno! A cópia do registro está nele! Volta aqui!",
                 "next": null
             }
         }
@@ -363,6 +394,16 @@
             "n0": {
                 "speaker": "Ladrãozinho",
                 "text": "Tá bom, tá bom! Toma o caderno. Nem sei ler direito.",
+                "next": "na"
+            },
+            "na": {
+                "speaker": "Geneviève",
+                "text": "Como você se chama?",
+                "next": "nb"
+            },
+            "nb": {
+                "speaker": "Ladrãozinho",
+                "text": "Tommy. Tommy Flynn. Meu pai veio de Cork, se a senhora quer saber.",
                 "next": "n1"
             },
             "n1": {
@@ -1033,6 +1074,54 @@
             "n1": {
                 "speaker": "Geneviève",
                 "text": "E a carta do pai aos donos, de 1893, pedindo ventilação. Voltou fechada. Eles nem abriram.",
+                "next": null
+            }
+        }
+    },
+    "patio_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "O pátio. Lá no fundo, a luz do escritório. E o lampião do vigia vindo para cá...",
+                "next": null
+            }
+        }
+    },
+    "escritorio_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Cheiro de tinta e de poeira. Se o livro de registros está aqui, está naquela mesa.",
+                "next": null
+            }
+        }
+    },
+    "registro_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "A carta do pai chegou aqui. Mandaram devolver sem abrir. Um mês depois, turnos dobrados na sala de alúmen.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "E em março, os dois mortos que o jornal noticiou. Eles sabiam. Copiei tudo no caderno, com as datas e a assinatura.",
+                "set": {
+                    "copiou_registro": true
+                },
+                "next": null
+            }
+        }
+    },
+    "telhados_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Os telhados! Pule as chaminés e as claraboias, e abaixe nos varais. Não posso perder esse menino.",
                 "next": null
             }
         }

@@ -354,6 +354,7 @@ export class ExplorationScene extends Phaser.Scene {
         for (const ex of Object.values(L.exits || {})) {
             this.interactions.add({
                 x: ex.x, y: FLOOR_Y, radius: 100, iconOffset: 300, label: ex.label ?? 'Sair',
+                enabled: () => this.session.check(ex.if),
                 onInteract: () => {
                     if (ex.requires && !this.session.check(ex.requires)) { say(ex.lockedText); return; }
                     this.goTo(ex);
@@ -449,7 +450,8 @@ export class ExplorationScene extends Phaser.Scene {
         // O ladrão corre com um corpo de física (sem colisão): num celular lento, ele e ela desaceleram juntos.
         const runner = this.add.zone(C.thief.x, FLOOR_Y - 10, 10, 10);
         this.physics.add.existing(runner);
-        this.chase = { C, thief, runner, obstacles, running: false, done: Boolean(this.session.state.flags.recuperou_caderno) };
+        const flags = this.session.state.flags;
+        this.chase = { C, thief, runner, obstacles, running: false, done: Boolean(flags.recuperou_caderno || (C.next && flags[C.next.flag])) };
         if (this.chase.done) { thief.setVisible(false); }
     }
 
@@ -496,6 +498,15 @@ export class ExplorationScene extends Phaser.Scene {
         const gap = t.x - this.player.x;
         em.emit('chase:update', { gap, max: C.maxGap });
         if (gap < 90) { this._catchThief(); return; }
+        // Perseguição em duas partes: se ela está perto quando ele chega ao fim, segue para o próximo cenário.
+        if (C.next && t.x >= C.thief.endX && gap <= C.maxGap) {
+            ch.done = true;
+            ch.runner.body.stop();
+            t.setVisible(false);
+            em.emit('ui:message', C.next.text ?? 'Ele subiu! Atrás dele!');
+            this.goTo({ to: C.next.to, setFlag: C.next.flag });
+            return;
+        }
         if (gap > C.maxGap || t.x >= C.thief.endX) { this._loseThief(); }
     }
 

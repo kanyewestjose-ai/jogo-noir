@@ -194,6 +194,27 @@
                 }
             },
             {
+                "id": "operario",
+                "text": "Pergunte ao operário o que ele lembra",
+                "done": {
+                    "flag": "falou_operario"
+                }
+            },
+            {
+                "id": "patio",
+                "text": "Atravesse o pátio sem o vigia ver",
+                "done": {
+                    "flag": "viu_escritorio"
+                }
+            },
+            {
+                "id": "registro",
+                "text": "Compare o livro de registros com o que você já sabe",
+                "done": {
+                    "flag": "leu_registro"
+                }
+            },
+            {
                 "id": "caderno",
                 "text": "Pegue o ladrãozinho e recupere o caderno",
                 "done": {

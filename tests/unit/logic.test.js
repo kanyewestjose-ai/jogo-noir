@@ -232,7 +232,14 @@ export function registerLogicTests (data) {
             expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'quadro_pistas').use.requires, s.state)).toBe(true);
             s.setFlag('pistas_ligadas'); s.setFlag('chegou_ancoats');
             expect(s.quests.status('cena4')).toBe('done');
-            s.quests.start('cena5'); s.setFlag('viu_fabrica'); s.inventory.remove('caderno'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
+            s.quests.start('cena5'); s.setFlag('viu_fabrica'); talk('operario');
+            expect(checkCondition(LEVELS.ancoats_rua.exits.patio.requires, s.state)).toBe(true);
+            s.setFlag('viu_escritorio');
+            const reg = LEVELS.fabrica_escritorio.props.find(p => p.id === 'livro_registro').use;
+            expect(reg.puzzleData.facts.filter(f => f.true).length).toBe(3);
+            s.setFlag('leu_registro'); talk('registro_fim');
+            expect(checkCondition(LEVELS.ancoats_rua.exits.patio.if, s.state)).toBe(false);
+            s.inventory.remove('caderno'); s.setFlag('subiu_telhado'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
             expect(s.inventory.has('lenco_brasao')).toBe(true);
             expect(s.quests.status('cena5')).toBe('done');
             s.quests.start('cena6'); talk('mordomo');

@@ -347,7 +347,7 @@ export const LEVELS = {
         ambient: 0x606060,
         weather: { rain: false, fog: true },
         quest: 'cena5', intro: 'ancoats_intro', introFlag: 'viu_ancoats', enterFlag: 'chegou_ancoats',
-        spawns: { inicio: { x: 200 } },
+        spawns: { inicio: { x: 200 }, patio: { x: 1300 } },
         walls: [ { x: 0, w: 60 } ],
         props: [
             { id: 'lampiao1', texture: 'lampiao', x: 420, layer: 'back' },
@@ -358,9 +358,78 @@ export const LEVELS = {
         ],
         lights: [ { x: 420, y: 260, radius: 340, intensity: 1.4 }, { x: 1100, y: 300, radius: 360, intensity: 1.0, flicker: false }, { x: 2000, y: 260, radius: 340, intensity: 1.4 } ],
         npcs: [ { id: 'operario', texture: 'operario', x: 760, dialogue: 'operario', flipX: true } ],
-        // Depois de ver a fábrica, o ladrãozinho rouba o caderno e começa a perseguição.
-        triggers: [ { x: 1350, if: { flag: 'viu_fabrica' }, once: 'roubado', action: 'roubo' } ],
-        exits: {},
+        // Depois de ler o livro de registros, o ladrãozinho rouba o caderno (com a cópia) e começa a perseguição.
+        triggers: [ { x: 1500, if: { flag: 'leu_registro' }, once: 'roubado', action: 'roubo' } ],
+        exits: {
+            patio: { x: 1300, label: 'Entrar pelo portão lateral', to: 'fabrica_patio', requires: { all: [ { flag: 'viu_fabrica' }, { flag: 'falou_operario' } ] }, lockedText: 'Entrar assim, sem saber nada? Melhor perguntar a quem trabalha aqui.', if: { notFlag: 'leu_registro' } }
+        },
+        checkpoint: { x: 200 }
+    },
+
+    // Pátio da fábrica à noite: o vigia faz a ronda com o lampião; carroções carregados para Liverpool.
+    fabrica_patio: {
+        name: 'Pátio da fábrica de alúmen · Ancoats',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_fabrica', floor: 'calcada',
+        width: 2800,
+        ambient: 0x4e4e4e,
+        weather: { fog: true },
+        intro: 'patio_intro', introFlag: 'viu_patio', enterFlag: 'entrou_patio',
+        spawns: { inicio: { x: 200 }, escritorio: { x: 2560 } },
+        walls: [ { x: 0, w: 60 }, { x: 2740, w: 60 } ],
+        props: [
+            { id: 'caixotes1', texture: 'caixotes', x: 620, layer: 'front', cover: 160 },
+            { id: 'carrocao', texture: 'carroca', x: 1150, layer: 'front', cover: 220,
+                inspect: 'Caixotes marcados "Liverpool · embarque". Cheios, numa fábrica que diz dar prejuízo.' },
+            { id: 'barris1', texture: 'barris', x: 1750, layer: 'front', cover: 160 },
+            { id: 'tanque', texture: 'barris', x: 2150, layer: 'back', inspect: 'Tonéis de ácido. O cheiro arde no nariz, igual ao casaco do pai.' },
+            { id: 'lampiao1', texture: 'lampiao', x: 900, layer: 'back' },
+            { id: 'vao1', texture: 'vao_porta', x: 1450, layer: 'back' },
+            { id: 'vao2', texture: 'vao_porta', x: 2350, layer: 'back' }
+        ],
+        hideSpots: [ { id: 'vao_patio1', x: 1450 }, { id: 'vao_patio2', x: 2350 } ],
+        lights: [ { x: 900, y: 260, radius: 320, intensity: 1.3 }, { x: 2600, y: 300, radius: 300, intensity: 1.2, flicker: false } ],
+        boss: {
+            from: 2450, to: 350, waitMs: 2200, speed: 70, texture: 'vigia',
+            caughtText: 'Vigia: "Quem está aí? Fora daqui, ou chamo a polícia!" Corri de volta para o portão.'
+        },
+        exits: {
+            rua: { x: 120, label: 'Voltar para a rua', to: 'ancoats_rua', spawn: 'patio' },
+            escritorio: { x: 2600, label: 'Entrar no escritório', to: 'fabrica_escritorio' }
+        },
+        checkpoint: { x: 200 }
+    },
+    fabrica_escritorio: {
+        name: 'Escritório da fábrica · Ancoats',
+        theme: 'interior', wall: 'parede_estacao', floor: 'piso',
+        width: 1600,
+        ambient: 0x585858,
+        weather: { lightning: false },
+        windows: [ { x: 700, w: 160 } ],
+        intro: 'escritorio_intro', introFlag: 'viu_escritorio',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 1540, w: 60 } ],
+        props: [
+            { id: 'estante_registros', texture: 'estante', x: 480, layer: 'back', inspect: 'Livros de ponto desde 1880. Ninguém jogou nada fora.' },
+            { id: 'livro_registro', texture: 'escrivaninha', x: 1050, layer: 'back',
+                use: { label: 'Ler o livro de registros', puzzle: 'fatos', once: 'leu_registro', closeup: 'closeup_registro', after: 'registro_fim',
+                    doneText: 'Já copiei o que importa para o meu caderno.',
+                    puzzleData: {
+                        title: 'Livro de registros da fábrica',
+                        hint: 'Compare com a carta do pai (2 de outubro de 1893) e com a edição de 1894. Marque as 3 linhas que batem.',
+                        button: 'Copiar', okText: 'Está tudo aqui, com assinatura. Vou copiar para o caderno.',
+                        wrongText: 'Essa linha não bate com nada do que eu tenho. Olhe as datas de novo.',
+                        facts: [
+                            { text: 'Mai. 1891: compra de carvão para as caldeiras.' },
+                            { text: 'Out. 1893: carta de H. Rousseau sobre os vapores. "Devolver sem abrir." — D\'A.', true: true },
+                            { text: 'Ago. 1892: uma semana de folga na fiação.' },
+                            { text: 'Nov. 1893: sala de alúmen em turnos dobrados. Ventilação adiada. — D\'A.', true: true },
+                            { text: 'Mar. 1894: dois operários mortos na sala de alúmen. Sem inquérito.', true: true },
+                            { text: 'Dez. 1895: venda de um carroção velho.' }
+                        ]
+                    } } }
+        ],
+        lights: [ { x: 1050, y: 420, radius: 320, intensity: 2.0 }, { x: 700, y: 280, radius: 340, intensity: 0.9, flicker: false } ],
+        exits: { patio: { x: 120, label: 'Voltar ao pátio', to: 'fabrica_patio', spawn: 'escritorio' } },
         checkpoint: { x: 200 }
     },
     ancoats_becos: {
@@ -378,7 +447,8 @@ export const LEVELS = {
             { id: 'lampiao3', texture: 'lampiao', x: 3800, layer: 'back' }
         ],
         lights: [ { x: 1200, y: 260, radius: 340, intensity: 1.4 }, { x: 2600, y: 260, radius: 340, intensity: 1.4 }, { x: 3800, y: 260, radius: 340, intensity: 1.4 } ],
-        // Perseguição: caixotes, barris e carroça se pulam (AGIR); varais se passam agachada.
+        // Perseguição, parte 1: caixotes, barris e carroça se pulam (AGIR); varais se passam agachada.
+        // No fim do beco ele sobe a escada de incêndio e a perseguição segue pelos telhados.
         chase: {
             thief: { texture: 'ladrao', x: 700, speed: 295, endX: 4130, scale: 0.85 },
             maxGap: 700,
@@ -389,9 +459,38 @@ export const LEVELS = {
                 { x: 2750, type: 'duck', texture: 'varal' },
                 { x: 3350, type: 'jump', texture: 'carroca' }
             ],
+            next: { to: 'ancoats_telhados', flag: 'subiu_telhado', text: 'Ele subiu a escada de incêndio! Atrás dele!' },
             caughtDialogue: 'ladrao_pego'
         },
-        exits: { victoria: { x: 4150, label: 'Seguir para Victoria Park', to: 'victoria_portao', requires: { flag: 'recuperou_caderno' }, lockedText: 'Primeiro, o meu caderno.' } },
+        exits: { telhados: { x: 4150, label: 'Subir a escada de incêndio', to: 'ancoats_telhados', requires: { flag: 'subiu_telhado' }, lockedText: 'Primeiro, o ladrão.' } },
+        checkpoint: { x: 200 }
+    },
+    // Perseguição, parte 2: pelos telhados de Ancoats, entre chaminés, claraboias e varais.
+    ancoats_telhados: {
+        name: 'Telhados de Ancoats',
+        theme: 'street', sky: 'cidade_fabricas', facade: 'telhados_fundo', floor: 'telhas',
+        width: 3800,
+        ambient: 0x5a5a5a,
+        weather: { fog: true },
+        intro: 'telhados_intro', introFlag: 'viu_telhados',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 3740, w: 60 } ],
+        props: [],
+        lights: [ { x: 1400, y: 200, radius: 420, intensity: 1.0, flicker: false }, { x: 3000, y: 200, radius: 420, intensity: 1.0, flicker: false } ],
+        chase: {
+            thief: { texture: 'ladrao', x: 650, speed: 285, endX: 3620, scale: 0.85 },
+            maxGap: 650,
+            obstacles: [
+                { x: 850, type: 'jump', texture: 'chamine' },
+                { x: 1400, type: 'duck', texture: 'varal' },
+                { x: 1950, type: 'jump', texture: 'claraboia' },
+                { x: 2500, type: 'jump', texture: 'chamine' },
+                { x: 3000, type: 'duck', texture: 'varal' },
+                { x: 3350, type: 'jump', texture: 'claraboia' }
+            ],
+            caughtDialogue: 'ladrao_pego'
+        },
+        exits: { victoria: { x: 3650, label: 'Descer e seguir para Victoria Park', to: 'victoria_portao', requires: { flag: 'recuperou_caderno' }, lockedText: 'Primeiro, o meu caderno.' } },
         checkpoint: { x: 200 }
     },
 

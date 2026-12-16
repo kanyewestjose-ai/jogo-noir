@@ -20,6 +20,7 @@ const PEOPLE = {
     fiscal: { kind: 'man', coat: '#141414', hair: '#2a2a2a', hat: 'cap', hatColor: '#0c0c0c', mustache: true },
     informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
     tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
+    vigia: { kind: 'man', coat: '#202020', hair: '#5a5a5a', hat: 'bowler', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
 };
 
@@ -124,6 +125,27 @@ function backdrops (scene) {
         ctx.strokeRect(330, 60, 110, 380);
         ctx.fillStyle = grey(200, 0.5); ctx.fillRect(250, 120, 40, 50); // janelinha acesa
         ctx.fillStyle = grey(10); ctx.fillRect(0, h - 20, w, 20);
+    });
+
+    // Telhados ao longe: o alto da fachada fica aberto para o céu de fumaça
+    canvas(scene, 'telhados_fundo', 512, 640, (ctx, w, h) => {
+        const r = rng(53);
+        let x = -20;
+        while (x < w) {
+            const bw = 90 + Math.floor(r() * 90); const top = 260 + Math.floor(r() * 120);
+            ctx.fillStyle = grey(20 + Math.floor(r() * 12));
+            ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x, top + 40); ctx.lineTo(x + bw / 2, top); ctx.lineTo(x + bw, top + 40); ctx.lineTo(x + bw, h); ctx.fill();
+            if (r() < 0.7) { ctx.fillRect(x + bw * 0.6, top - 50, 22, 70); ctx.fillStyle = grey(110, 0.12); ellipse(ctx, x + bw * 0.6 + 11, top - 80, 30, 18, grey(120, 0.12)); }
+            if (r() < 0.4) { ctx.fillStyle = grey(200, 0.5); ctx.fillRect(x + 20, top + 70, 12, 16); }
+            x += bw - 10;
+        }
+        ctx.fillStyle = grey(14); ctx.fillRect(0, h - 40, w, 40);
+    });
+    canvas(scene, 'telhas', 256, 80, (ctx, w, h) => {
+        const r = rng(54);
+        ctx.fillStyle = grey(30); ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 16) { for (let x = (y / 16) % 2 ? 0 : 16; x < w; x += 32) { ctx.fillStyle = grey(26 + Math.floor(r() * 20)); ctx.beginPath(); ctx.arc(x + 16, y + 16, 15, Math.PI, 0); ctx.fill(); } }
+        ctx.fillStyle = grey(14); ctx.fillRect(0, 0, w, 4);
     });
 
     // Paredes internas
@@ -281,6 +303,21 @@ function props (scene) {
         ctx.fillStyle = grey(14); ctx.fillRect(8, 30, 8, 90); ctx.fillRect(w - 16, 30, 8, 90);
     });
     // Varal entre dois postes; no beco fica na altura da cabeça (agache para passar)
+    // Telhados: chaminé de tijolo e claraboia (se pulam na perseguição)
+    canvas(scene, 'chamine', 150, 170, (ctx, w, h) => {
+        const r = rng(52);
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(44); ctx.fillRect(20, 30, 110, h - 36);
+        for (let y = 34; y < h - 8; y += 12) { for (let x = 20 + ((y / 12) % 2 ? 0 : 10); x < 128; x += 22) { ctx.fillStyle = grey(36 + Math.floor(r() * 14)); ctx.fillRect(x, y, 20, 10); } }
+        ctx.fillStyle = grey(26); ctx.fillRect(12, 20, 126, 16);
+        ctx.fillStyle = grey(18); ctx.fillRect(40, 0, 26, 22); ctx.fillRect(84, 4, 26, 18);
+    });
+    canvas(scene, 'claraboia', 190, 120, (ctx, w, h) => {
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(22); ctx.beginPath(); ctx.moveTo(10, h - 8); ctx.lineTo(40, 20); ctx.lineTo(w - 40, 20); ctx.lineTo(w - 10, h - 8); ctx.fill();
+        ctx.fillStyle = grey(190, 0.35); ctx.beginPath(); ctx.moveTo(26, h - 14); ctx.lineTo(48, 28); ctx.lineTo(w - 48, 28); ctx.lineTo(w - 26, h - 14); ctx.fill();
+        ctx.strokeStyle = grey(16); ctx.lineWidth = 4; for (let x = 60; x < w - 40; x += 34) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, h - 12); ctx.stroke(); }
+    });
     canvas(scene, 'varal', 300, 420, (ctx, w) => {
         ctx.fillStyle = grey(14); ctx.fillRect(10, 0, 8, 420); ctx.fillRect(w - 18, 0, 8, 420);
         ctx.strokeStyle = grey(30); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, 150); ctx.quadraticCurveTo(w / 2, 175, w - 14, 150); ctx.stroke();
@@ -480,6 +517,20 @@ function closeups (scene) {
         ctx.fillStyle = grey(70); ctx.fillRect(-90, -20, 180, 3); ctx.fillRect(-90, 0, 140, 3);
         ctx.restore();
         ctx.fillStyle = grey(60); ctx.font = 'italic 16px Georgia'; ctx.textAlign = 'center'; ctx.fillText('Bilhete do médico: "pulmões queimados por vapores"', 520, 360);
+    });
+    paper('closeup_registro', (ctx, w, h) => {
+        ctx.fillStyle = grey(25); ctx.textAlign = 'center'; ctx.font = 'bold 24px Georgia'; ctx.fillText('LIVRO DE REGISTROS · SALA DE ALÚMEN', w / 2, 52);
+        ctx.fillRect(50, 66, w - 100, 2); ctx.fillRect(170, 66, 2, h - 100);
+        ctx.font = '17px Georgia'; ctx.textAlign = 'left';
+        const rows = [
+            [ 'Out. 1893', 'Carta de H. Rousseau (vapores). Devolver sem abrir.' ],
+            [ 'Nov. 1893', 'Turnos dobrados. Ventilação adiada.' ],
+            [ 'Jan. 1894', 'H. Rousseau dispensado: doença do peito.' ],
+            [ 'Mar. 1894', 'Dois operários mortos. Sem inquérito.' ],
+            [ 'Jun. 1894', 'M. Rousseau: falecida.' ]
+        ];
+        rows.forEach(([ d, t ], i) => { ctx.fillText(d, 60, 110 + i * 52); ctx.fillText(t, 186, 110 + i * 52); });
+        ctx.font = 'italic 22px Georgia'; ctx.textAlign = 'right'; ctx.fillText("— D'A.", w - 60, h - 40);
     });
     paper('closeup_artigo', (ctx, w, h) => {
         ctx.fillStyle = grey(25); ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center'; ctx.fillText('(artigo sem assinatura)', w / 2, 60);
