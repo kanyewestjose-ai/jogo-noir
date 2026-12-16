@@ -210,7 +210,8 @@ export const LEVELS = {
         walls: [ { x: 0, w: 60 } ],
         props: [
             { id: 'bilheteria', texture: 'bilheteria', x: 620, layer: 'back',
-                use: { label: 'Comprar bilhete', give: 'bilhete_trem', once: 'comprou_bilhete', say: 'Terceira classe para Manchester. Quase todo o meu salário da semana.', doneText: 'Já tenho o bilhete.' } },
+                use: { label: 'Comprar bilhete', take: 'xelins', give: 'bilhete_trem', once: 'comprou_bilhete', say: 'Terceira classe para Manchester. Foi tudo o que a florista me pagou, e mais os pence do avental.', doneText: 'Já tenho o bilhete.',
+                    requires: { item: 'xelins' }, lockedText: 'Terceira classe para Manchester... Os pence do avental não chegam nem perto.' } },
             { id: 'banco', texture: 'banco_estacao', x: 1120, layer: 'front', inspect: 'Um banco frio. Hoje não dá tempo de sentar.' },
             { id: 'vagao', texture: 'vagao', x: 1900, layer: 'back' }
         ],
@@ -219,8 +220,46 @@ export const LEVELS = {
             { x: 1300, y: 200, radius: 500, intensity: 1.2, flicker: false },
             { x: 1900, y: 320, radius: 420, intensity: 1.4 }
         ],
-        npcs: [ { id: 'passageiro', texture: 'passante', x: 1380, dialogue: 'passageiro', flipX: true } ],
-        exits: { trem: { x: 1900, label: 'Embarcar', to: 'salford_rua', travel: true, setFlag: 'embarcou', requires: { item: 'bilhete_trem' }, lockedText: 'Sem bilhete, o fiscal me põe para fora no primeiro vagão.' } },
+        npcs: [
+            { id: 'passageiro', texture: 'passante', x: 1380, dialogue: 'passageiro', flipX: true },
+            { id: 'florista', texture: 'florista', x: 900, dialogue: 'florista', flipX: true }
+        ],
+        // Os maços de violeta que o vento espalhou pela plataforma (aparecem depois do pedido da florista)
+        pickups: [
+            { id: 'violeta1', item: 'violetas', x: 300, label: 'Pegar as violetas', texture: 'violetas', y: 652, if: { flag: 'pediu_flores' }, setFlag: 'violeta1' },
+            { id: 'violeta2', item: 'violetas', x: 1560, label: 'Pegar as violetas', texture: 'violetas', y: 652, if: { flag: 'pediu_flores' }, setFlag: 'violeta2' },
+            { id: 'violeta3', item: 'violetas', x: 2250, label: 'Pegar as violetas', texture: 'violetas', y: 652, if: { flag: 'pediu_flores' }, setFlag: 'violeta3' }
+        ],
+        exits: { trem: { x: 1900, label: 'Embarcar', to: 'vagao', setFlag: 'embarcou', requires: { item: 'bilhete_trem' }, lockedText: 'Sem bilhete, o fiscal me põe para fora no primeiro vagão.' } },
+        checkpoint: { x: 200 }
+    },
+
+    vagao: {
+        name: 'Vagão de terceira classe · rumo a Manchester',
+        theme: 'interior', wall: 'parede_vagao', floor: 'piso',
+        width: 2600,
+        ambient: 0x5a5a5a,
+        weather: { lightning: false },
+        windows: [ { x: 500, w: 160 }, { x: 1000, w: 160 }, { x: 1500, w: 160 }, { x: 2000, w: 160 } ],
+        intro: 'vagao_intro', introFlag: 'viu_vagao',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 2540, w: 60 } ],
+        // Bancos com passageiros dormindo: sentar entre eles esconde; atrás dos encostos, agachada, também.
+        props: [
+            { id: 'banco1', texture: 'banco_vagao', x: 650, layer: 'front', cover: 170 },
+            { id: 'banco2', texture: 'banco_vagao', x: 1250, layer: 'front', cover: 170 },
+            { id: 'banco3', texture: 'banco_vagao', x: 1850, layer: 'front', cover: 170 },
+            { id: 'bagageiro', texture: 'caixotes', x: 2350, layer: 'back', inspect: 'Malas amarradas com barbante. Uma tem etiqueta de Liverpool.' }
+        ],
+        hideSpots: [ { id: 'assento1', x: 950 }, { id: 'assento2', x: 1550 } ],
+        lights: [ { x: 650, y: 300, radius: 300, intensity: 1.2 }, { x: 1250, y: 300, radius: 300, intensity: 1.2 }, { x: 1850, y: 300, radius: 300, intensity: 1.2 } ],
+        npcs: [ { id: 'doyle', texture: 'operario', x: 2200, dialogue: 'doyle', flipX: true } ],
+        // O fiscal procura "uma moça de avental": o secretário avisou que perdeu uma carta.
+        boss: {
+            from: 2450, to: 300, waitMs: 1800, speed: 60, texture: 'fiscal',
+            caughtText: 'Fiscal: "Bilhete, moça. E o que é esse envelope?" Escapei por um triz para o começo do vagão.'
+        },
+        exits: { dormir: { x: 2450, label: 'Sentar e dormir até Manchester', to: 'salford_rua', travel: true, setFlag: 'dormiu_trem', requires: { flag: 'falou_doyle' }, lockedText: 'Aquele senhor do fundo falou de Ancoats. Quero ouvir antes de dormir.' } },
         checkpoint: { x: 200 }
     },
 

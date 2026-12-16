@@ -798,5 +798,146 @@
                 "next": null
             }
         }
+    },
+    "florista": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "ajudou_florista"
+                },
+                "node": "depois"
+            },
+            {
+                "if": {
+                    "all": [
+                        {
+                            "flag": "violeta1"
+                        },
+                        {
+                            "flag": "violeta2"
+                        },
+                        {
+                            "flag": "violeta3"
+                        }
+                    ]
+                },
+                "node": "entrega"
+            },
+            {
+                "if": {
+                    "flag": "pediu_flores"
+                },
+                "node": "faltam"
+            }
+        ],
+        "start": "f0",
+        "nodes": {
+            "f0": {
+                "speaker": "Florista",
+                "text": "Ai, minhas violetas! O vento do trem levou três maços pela plataforma, e eu não posso largar a cesta.",
+                "next": "f1"
+            },
+            "f1": {
+                "speaker": "Geneviève",
+                "text": "Eu busco para a senhora.",
+                "next": "f2"
+            },
+            "f2": {
+                "speaker": "Florista",
+                "text": "Deus te pague, menina. E eu também pago, que trabalho é trabalho.",
+                "set": {
+                    "pediu_flores": true
+                },
+                "next": null
+            },
+            "faltam": {
+                "speaker": "Florista",
+                "text": "Ainda faltam maços. Um foi para o começo da plataforma, outro para perto dos trilhos.",
+                "next": null
+            },
+            "entrega": {
+                "speaker": "Florista",
+                "text": "Os três! Tome: dois xelins. E leve um raminho para dar sorte na viagem.",
+                "take": {
+                    "violetas": 3
+                },
+                "give": "xelins",
+                "set": {
+                    "ajudou_florista": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Florista",
+                "text": "Boa viagem, menina. Manchester é fria, se agasalhe.",
+                "next": null
+            }
+        }
+    },
+    "vagao_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Terceira classe: bancos de madeira, gente dormindo sentada, cheiro de carvão.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Fiscal",
+                "text": "Atenção! Um cavalheiro perdeu uma carta na estação. Procuramos uma moça de avental. Quem tiver visto, me avise.",
+                "next": "n2"
+            },
+            "n2": {
+                "speaker": "Geneviève",
+                "text": "O secretário entrou no trem. Se o fiscal me vir com o envelope, acabou. Vou passar agachada atrás dos bancos.",
+                "next": null
+            }
+        }
+    },
+    "doyle": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "falou_doyle"
+                },
+                "node": "depois"
+            }
+        ],
+        "start": "d0",
+        "nodes": {
+            "d0": {
+                "speaker": "Doyle",
+                "text": "Sente aqui, menina, que o fiscal não olha para os velhos. Patrick Doyle, de Ancoats.",
+                "next": "d1"
+            },
+            "d1": {
+                "speaker": "Geneviève",
+                "text": "Ancoats? O senhor conhece a fábrica de alúmen?",
+                "next": "d2"
+            },
+            "d2": {
+                "speaker": "Doyle",
+                "text": "Trabalhei lá vinte anos, até a tosse não deixar. Quem manda agora é o tal James. Diz que a fábrica dá prejuízo, mas os carroções saem cheios toda noite.",
+                "next": "d3"
+            },
+            "d3": {
+                "speaker": "Geneviève",
+                "text": "Cheios de quê, se não dá lucro?",
+                "next": "d4"
+            },
+            "d4": {
+                "speaker": "Doyle",
+                "text": "Não é pergunta que se faz em voz alta. Vá ao portão da fábrica de dia, e fale com quem ainda lembra dos mortos.",
+                "set": {
+                    "falou_doyle": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Doyle",
+                "text": "Durma, menina. Eu fico de olho no fiscal.",
+                "next": null
+            }
+        }
     }
 }

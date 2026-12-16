@@ -14,6 +14,8 @@ const PEOPLE = {
     jornaleiro: { kind: 'man', coat: '#555555', hair: '#202020', hat: 'cap', hatColor: '#2a2a2a' },
     passante: { kind: 'man', coat: '#181818', hair: '#2a2a2a', hat: 'bowler' },
     operario: { kind: 'man', coat: '#3c3c3c', hair: '#202020', hat: 'cap', hatColor: '#1c1c1c', mustache: true },
+    florista: { kind: 'woman', blouse: '#7a7a7a', skirt: '#2a2a2a', hair: '#3a3a3a', bun: true, apron: true, hat: 'lady', hatColor: '#444444' },
+    fiscal: { kind: 'man', coat: '#141414', hair: '#2a2a2a', hat: 'cap', hatColor: '#0c0c0c', mustache: true },
     informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
     tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
@@ -123,6 +125,14 @@ function backdrops (scene) {
     });
 
     // Paredes internas
+    canvas(scene, 'parede_vagao', 256, 640, (ctx, w, h) => {
+        ctx.fillStyle = grey(40); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(28); for (let x = 0; x < w; x += 32) { ctx.fillRect(x, 0, 3, h); }   // tábuas
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 0, w, 60);                                    // teto curvo
+        ctx.fillStyle = grey(70); ctx.fillRect(0, 200, w, 8);                                   // bagageiro
+        ctx.fillStyle = grey(24); ctx.fillRect(0, 470, w, h - 470);
+        ctx.fillStyle = grey(14); ctx.fillRect(0, h - 18, w, 18);
+    });
     canvas(scene, 'parede_estacao', 256, 640, (ctx, w, h) => {
         ctx.fillStyle = grey(48); ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = grey(20); ctx.lineWidth = 10; // arco de ferro
@@ -206,6 +216,17 @@ function props (scene) {
         ctx.fillStyle = grey(26); ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = grey(6); ctx.fillRect(18, 30, w - 36, h - 30);   // vão escuro para se esconder
         ctx.fillStyle = grey(40); ctx.fillRect(0, h - 14, w, 14);       // degrau
+    });
+    canvas(scene, 'violetas', 40, 30, (ctx) => {
+        ctx.fillStyle = grey(60); ctx.fillRect(17, 14, 6, 16);
+        for (const [ x, y ] of [ [ 12, 10 ], [ 20, 6 ], [ 28, 10 ], [ 16, 16 ], [ 25, 15 ] ]) { ellipse(ctx, x, y, 6, 6, grey(110)); ellipse(ctx, x, y, 2, 2, grey(220)); }
+    });
+    canvas(scene, 'banco_vagao', 300, 170, (ctx, w, h) => {
+        ctx.fillStyle = grey(30); ctx.fillRect(0, 0, w, 110);          // encosto alto de madeira
+        ctx.fillStyle = grey(20); for (let x = 10; x < w; x += 40) { ctx.fillRect(x, 6, 4, 100); }
+        ctx.fillStyle = grey(44); ctx.fillRect(0, 100, w, 22);
+        ctx.fillStyle = grey(16); ctx.fillRect(12, 122, 12, h - 122); ctx.fillRect(w - 24, 122, 12, h - 122);
+        ellipse(ctx, 80, -6, 22, 26, grey(24)); ellipse(ctx, 210, -2, 20, 24, grey(30)); // cabeças dormindo
     });
     canvas(scene, 'balcao', 520, 200, (ctx, w, h) => {
         ctx.fillStyle = grey(22); ctx.fillRect(0, 30, w, h - 30);

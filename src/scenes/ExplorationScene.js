@@ -302,6 +302,7 @@ export class ExplorationScene extends Phaser.Scene {
                         this.pickupImages = this.pickupImages.filter(e => e !== entry);
                         this.session.markRemoved(this.levelId, c.id);
                         this.session.giveItem(c.item);
+                        if (c.setFlag) { this.session.setFlag(c.setFlag); }
                         this.storePlayerPosition();
                         this.session.save();
                         if (c.closeup) { this.openOverlay({ mode: 'closeup', texture: c.closeup, title: this.session.data.items[c.item].name }); }
@@ -375,6 +376,7 @@ export class ExplorationScene extends Phaser.Scene {
         if (u.before && !s.inventory.has(u.before)) { s.giveItem(u.before); }
 
         const finish = () => {
+            for (const id of [].concat(u.take ?? [])) { s.inventory.remove(id); }
             for (const id of [].concat(u.give ?? [])) { s.giveItem(id); }
             if (u.say) { say(u.say); }
             if (u.once) { s.setFlag(u.once); }
@@ -668,7 +670,7 @@ export class ExplorationScene extends Phaser.Scene {
         this.player.stop();
         flags.vezes_pega = (flags.vezes_pega ?? 0) + 1;
         this.cameras.main.shake(220, 0.006);
-        em.emit('ui:message', 'Chefe: "Quem está aí? Você de novo, menina? Volte para o seu balde!"');
+        em.emit('ui:message', this.level.boss.caughtText ?? 'Chefe: "Quem está aí? Você de novo, menina? Volte para o seu balde!"');
         this.time.delayedCall(1400, () => {
             this.cameras.main.fadeOut(400, 0, 0, 0);
             this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -737,7 +739,9 @@ export class ExplorationScene extends Phaser.Scene {
         }
         this.weather.update(time, delta);
         updateGrain(this.look);
-        if (this.boss) {
+        // Durante uma conversa, quem faz ronda espera: ninguém é pego no meio de um diálogo.
+        const talking = Boolean(this.scene.get('UI')?.dialogue);
+        if (this.boss && !talking) {
             this.boss.update(time, delta);
             if (this.lantern) {
                 this.lantern.x = this.boss.lanternX;
@@ -772,7 +776,7 @@ export class ExplorationScene extends Phaser.Scene {
 
         if (this.level.triggers) { this._updateTriggers(); }
         if (this.chase) { this._updateChase(delta); }
-        if (this.follow) { this._updateFollow(delta); }
+        if (this.follow && !talking) { this._updateFollow(delta); }
 
         // Escrita do artigo
         const flags = this.session.state.flags;
@@ -788,7 +792,7 @@ export class ExplorationScene extends Phaser.Scene {
         }
 
         // Furtividade (só onde há chefe fazendo ronda)
-        if (!this.boss) { return; }
+        if (!this.boss || talking) { return; }
         const hidden = isHidden({ inHideSpot: this.player.state === 'hidden', crouching: this.player.crouching, playerX: this.player.x, covers: this.covers });
         const sees = bossSees({ bossX: this.boss.x, facing: this.boss.facing, playerX: this.player.x, hidden, distracted: this.boss.distracted, vision: BOSS_VISION });
         this.suspicion = stepSuspicion(this.suspicion, { sees, distance: Math.abs(this.player.x - this.boss.x), vision: BOSS_VISION, dtMs: delta });

@@ -58,6 +58,7 @@ export class GameSession {
         return new DialogueRunner(this.data.dialogues[id], this.state, {
             setFlag: (k, v) => this.setFlag(k, v),
             giveItem: (itemId) => this.giveItem(itemId),
+            takeItem: (itemId, qty) => this.inventory.remove(itemId, qty),
             startQuest: (questId) => this.quests.start(questId)
         });
     }

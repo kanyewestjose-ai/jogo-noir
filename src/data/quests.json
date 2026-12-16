@@ -93,6 +93,13 @@
         "title": "Capítulo 1 · A estação",
         "objectives": [
             {
+                "id": "florista",
+                "text": "Junte o dinheiro do bilhete: ajude a florista",
+                "done": {
+                    "flag": "ajudou_florista"
+                }
+            },
+            {
                 "id": "bilhete",
                 "text": "Compre um bilhete para Manchester",
                 "done": {
@@ -104,6 +111,20 @@
                 "text": "Embarque no trem",
                 "done": {
                     "flag": "embarcou"
+                }
+            },
+            {
+                "id": "doyle",
+                "text": "Chegue ao fundo do vagão sem o fiscal ver o envelope",
+                "done": {
+                    "flag": "falou_doyle"
+                }
+            },
+            {
+                "id": "dormir",
+                "text": "Durma até Manchester",
+                "done": {
+                    "flag": "dormiu_trem"
                 }
             }
         ]

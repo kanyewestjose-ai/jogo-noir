@@ -215,7 +215,15 @@ export function registerLogicTests (data) {
             expect(s.state.flags.informante_ok).toBe(true);
             s.setFlag('seguiu_carruagem'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
             expect(s.quests.status('cena2')).toBe('done');
-            s.quests.start('cena3'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
+            s.quests.start('cena3');
+            talk('florista'); expect(s.state.flags.pediu_flores).toBe(true);
+            for (const f of [ 'violeta1', 'violeta2', 'violeta3' ]) { s.giveItem('violetas'); s.setFlag(f); }
+            talk('florista');
+            expect(s.inventory.has('xelins')).toBe(true);
+            expect(s.inventory.has('violetas')).toBe(false);
+            expect(checkCondition(LEVELS.estacao.props.find(p => p.id === 'bilheteria').use.requires, s.state)).toBe(true);
+            s.inventory.remove('xelins'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
+            talk('doyle'); s.setFlag('dormiu_trem');
             expect(s.quests.status('cena3')).toBe('done');
             s.quests.start('cena4'); s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
             expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'quadro_pistas').use.requires, s.state)).toBe(true);

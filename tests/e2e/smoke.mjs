@@ -182,9 +182,34 @@ async function playChapter (page) {
     await shot(page, '12-estacao');
     await teleport(page, 1900); await interact(page);
     check('Cena 3: sem bilhete não embarca', (await toast(page)).includes('bilhete'), await toast(page));
+    await teleport(page, 620); await interact(page); await sleep(300);
+    check('Cena 3: sem dinheiro, a bilheteria não vende', (await toast(page)).includes('pence'), await toast(page));
+    await teleport(page, 900); await interact(page);
+    await finishDialogue(page);
+    check('Cena 3: a florista pede as violetas', await flag(page, 'pediu_flores'));
+    for (const x of [ 300, 1560, 2250 ]) { await teleport(page, x); await interact(page); await sleep(900); }
+    check('Cena 3: três maços de violeta', await ex(page, () => window.__game.registry.get('session').state.inventory.find(e => e.id === 'violetas')?.qty === 3));
+    await teleport(page, 900); await interact(page);
+    await finishDialogue(page);
+    check('Cena 3: a florista paga dois xelins', (await has(page, 'xelins')) && !(await has(page, 'violetas')));
     await teleport(page, 620); await interact(page); await sleep(900);
-    check('Cena 3: bilheteria vende o bilhete', await has(page, 'bilhete_trem'));
+    check('Cena 3: bilheteria vende o bilhete', (await has(page, 'bilhete_trem')) && !(await has(page, 'xelins')));
     await teleport(page, 1900); await interact(page);
+
+    // Vagão: passar pelo fiscal e falar com o Doyle
+    await waitLevel(page, 'vagao');
+    await shot(page, '12b-vagao');
+    check('Vagão: o fiscal faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'fiscal'));
+    await teleport(page, 2450); await interact(page);
+    check('Vagão: sem falar com o Doyle não dorme', (await toast(page)).includes('senhor do fundo'), await toast(page));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1200; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2200); await interact(page);
+    const mid = await ex(page, () => window.__game.scene.getScene('Exploration').boss.x);
+    await sleep(1500);
+    check('Vagão: durante a conversa o fiscal espera', Math.abs((await ex(page, () => window.__game.scene.getScene('Exploration').boss.x)) - mid) < 1);
+    await finishDialogue(page);
+    check('Vagão: Doyle conta dos carroções da fábrica', await flag(page, 'falou_doyle'));
+    await teleport(page, 2450); await interact(page);
     await waitFor(page, () => window.__game.scene.isActive('Travel'), null, 8000);
     await sleep(2500);
     await shot(page, '13-viagem');

@@ -7,8 +7,9 @@ export const LANTERN_Y = FLOOR_Y - 100;
 // O chefe faz a ronda entre a sala dele e o fundo da redação, com um lampião na mão.
 // Estados: 'walk' | 'wait' | 'away' (dentro da sala, distraído pela Anne)
 export class Boss extends Phaser.GameObjects.Sprite {
-    constructor (scene, { from, to, waitMs, speed }) {
-        super(scene, from, FLOOR_Y, 'chefe', 'idle-0');
+    constructor (scene, { from, to, waitMs, speed, texture = 'chefe' }) {
+        super(scene, from, FLOOR_Y, texture, 'idle-0');
+        this.key = texture;
         scene.add.existing(this);
         this.setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(8);
         this.home = from;
@@ -21,7 +22,7 @@ export class Boss extends Phaser.GameObjects.Sprite {
         this.timer = 1200;
         this.awayUntil = 0;
         this.setFlipX(true);
-        this.play('chefe-idle');
+        this.play(`${this.key}-idle`);
         // Facho de luz do lampião (visual; a regra de visão está em core/Stealth.js)
         this.beam = scene.add.image(from, LANTERN_Y, 'facho').setOrigin(0, 0.5).setDepth(9).setBlendMode(Phaser.BlendModes.ADD);
     }
@@ -58,14 +59,14 @@ export class Boss extends Phaser.GameObjects.Sprite {
         }
         if (this.mode === 'wait') {
             this.timer -= delta;
-            this.play('chefe-idle', true);
+            this.play(`${this.key}-idle`, true);
             if (this.timer <= 0) { this.mode = 'walk'; }
         } else {
             const goal = this.ends[this.target];
             const dir = Math.sign(goal - this.x);
             this.facing = dir || this.facing;
             this.x += dir * this.speed * (delta / 1000);
-            this.play('chefe-walk', true);
+            this.play(`${this.key}-walk`, true);
             if ((dir > 0 && this.x >= goal) || (dir < 0 && this.x <= goal) || dir === 0) {
                 this.x = goal;
                 this.target = 1 - this.target;

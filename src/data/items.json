@@ -82,5 +82,17 @@
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_edicao"
+    },
+    "violetas": {
+        "name": "Maço de violetas",
+        "description": "Violetas da florista de Euston, molhadas de chuva.",
+        "type": "item",
+        "stackable": true
+    },
+    "xelins": {
+        "name": "Dois xelins",
+        "description": "Pagamento da florista por buscar as violetas. Com os pence do avental, dá para um bilhete de terceira classe.",
+        "type": "item",
+        "stackable": false
     }
 }
