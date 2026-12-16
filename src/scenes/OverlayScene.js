@@ -78,20 +78,25 @@ export class OverlayScene extends Phaser.Scene {
         const { width } = this.scale;
         this._title('Quadro de pistas');
         const hint = this._hint('Toque numa pista e depois no lugar a que ela leva.');
-        const left = [
+        // data.left / data.right: [{ id, text }]; cada pista da esquerda liga ao item da direita de mesmo id.
+        const left = this.data_.left ?? [
             { id: 'carta', text: 'Carta lacrada\n(lacre com brasão)' },
             { id: 'recorte', text: 'Recorte de jornal\n(notícia antiga)' },
             { id: 'foto', text: 'Fotografia dos pais\n(o portão atrás deles)' }
         ];
-        const right = [
+        const right = this.data_.right ?? [
             { id: 'foto', text: 'Fábrica de Ancoats' },
             { id: 'carta', text: "Família D'Artois" },
             { id: 'recorte', text: 'Victoria Park, Manchester' }
         ];
+        const many = left.length > 3;
+        const cardH = many ? 84 : 110;
+        const step = many ? 98 : 160;
+        const top = many ? 150 : 200;
         const card = (x, y, text) => {
-            const bg = this.add.rectangle(x, y, 360, 110, 0xd8d8d8).setStrokeStyle(3, 0x222222).setInteractive({ useHandCursor: true });
-            this.add.text(x, y, text, { fontFamily: FONT, fontSize: '24px', color: '#111111', align: 'center' }).setOrigin(0.5);
-            this.add.circle(x, y - 48, 7, 0x1a1a1a);  // tachinha
+            const bg = this.add.rectangle(x, y, 380, cardH, 0xd8d8d8).setStrokeStyle(3, 0x222222).setInteractive({ useHandCursor: true });
+            this.add.text(x, y, text, { fontFamily: FONT, fontSize: many ? '20px' : '24px', color: '#111111', align: 'center', wordWrap: { width: 350 } }).setOrigin(0.5);
+            this.add.circle(x, y - cardH / 2 + 7, 7, 0x1a1a1a);  // tachinha
             return bg;
         };
         const thread = this.add.graphics().setDepth(5);
@@ -99,15 +104,15 @@ export class OverlayScene extends Phaser.Scene {
         let picked = null;
         const lx = width / 2 - 300;
         const rx = width / 2 + 300;
-        const lCards = left.map((c, i) => ({ ...c, x: lx, y: 200 + i * 160, bg: card(lx, 200 + i * 160, c.text) }));
-        const rCards = right.map((c, i) => ({ ...c, x: rx, y: 200 + i * 160, bg: card(rx, 200 + i * 160, c.text) }));
+        const lCards = left.map((c, i) => ({ ...c, x: lx, y: top + i * step, bg: card(lx, top + i * step, c.text) }));
+        const rCards = right.map((c, i) => ({ ...c, x: rx, y: top + i * step, bg: card(rx, top + i * step, c.text) }));
         const draw = () => {
             thread.clear();
             thread.lineStyle(4, 0xffffff, 1);
-            for (const [ a, b ] of links) { thread.lineBetween(a.x + 180, a.y, b.x - 180, b.y); }
+            for (const [ a, b ] of links) { thread.lineBetween(a.x + 190, a.y, b.x - 190, b.y); }
         };
         const done = () => {
-            hint.setText('Tudo ligado: Ancoats primeiro, depois Victoria Park.');
+            hint.setText(this.data_.doneText ?? 'Tudo ligado: Ancoats primeiro, depois Victoria Park.');
             this.time.delayedCall(1300, () => this.finish());
         };
         for (const c of lCards) {
@@ -126,7 +131,7 @@ export class OverlayScene extends Phaser.Scene {
                     picked.bg.setStrokeStyle(3, 0x222222);
                     picked = null;
                     draw();
-                    if (links.length === 3) { done(); }
+                    if (links.length === left.length) { done(); }
                 } else {
                     hint.setText('Não... isso não leva até lá. Tente outra ligação.');
                     this.cameras.main.shake(120, 0.004);
@@ -140,9 +145,9 @@ export class OverlayScene extends Phaser.Scene {
     // ---------------------------------------------------------------- fechadura (grampo)
     _fechadura () {
         const { width, height } = this.scale;
-        this._title('A gaveta trancada');
+        this._title(this.data_.title ?? 'A gaveta trancada');
         const hint = this._hint('Toque (ou AGIR) quando o pino passar pela marca clara.');
-        const pins = 3;
+        const pins = this.data_.pins ?? 3;
         let current = 0;
         const barW = 520;
         const x0 = width / 2 - barW / 2;
@@ -150,7 +155,8 @@ export class OverlayScene extends Phaser.Scene {
         this.add.rectangle(width / 2, height / 2 - 70, 600, 220, 0x2a2a2a).setStrokeStyle(4, 0x9a9a9a);
         const pinImgs = [];
         for (let i = 0; i < pins; i++) {
-            pinImgs.push(this.add.rectangle(width / 2 - 160 + i * 160, height / 2 - 70, 40, 120, 0x6a6a6a).setStrokeStyle(2, 0x111111));
+            const gap = Math.min(160, 480 / Math.max(1, pins - 1));
+            pinImgs.push(this.add.rectangle(width / 2 - gap * (pins - 1) / 2 + i * gap, height / 2 - 70, 40, 120, 0x6a6a6a).setStrokeStyle(2, 0x111111));
         }
         const zoneW = 90;
         const zone = this.add.rectangle(0, height / 2 + 120, zoneW, 40, 0xe8e8e8, 0.85).setOrigin(0, 0.5);
@@ -177,7 +183,7 @@ export class OverlayScene extends Phaser.Scene {
                 speed += 60;
                 if (current >= pins) {
                     locked = true;
-                    hint.setText('Clique. A gaveta abriu.');
+                    hint.setText(this.data_.openText ?? 'Clique. A gaveta abriu.');
                     this.time.delayedCall(1000, () => this.finish());
                     return;
                 }

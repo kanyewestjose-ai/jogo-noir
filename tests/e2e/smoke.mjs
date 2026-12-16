@@ -218,10 +218,25 @@ async function playChapter (page) {
     // Cena 4: Salford
     await waitLevel(page, 'salford_rua');
     await shot(page, '14-salford');
+    await teleport(page, 1650); await interact(page);
+    await finishDialogue(page);
+    check('Cena 4: a senhora Kelly fala do baú', await flag(page, 'falou_kelly'));
+    await teleport(page, 2150); await interact(page);
+    await finishDialogue(page);
+    check('Cena 4: o senhor Booth conversa', await ex(page, () => !window.__game.scene.getScene('UI').dialogue));
     await teleport(page, 2420); await interact(page);
     await waitLevel(page, 'salford_casa');
     await teleport(page, 1520); await interact(page);
-    check('Cena 4: quadro de pistas pede a fotografia', (await toast(page)).includes('fotografia'), await toast(page));
+    check('Cena 4: quadro de pistas pede a fotografia e o baú', (await toast(page)).includes('fotografia'), await toast(page));
+    await teleport(page, 300); await interact(page);
+    await waitOverlay(page, 'fechadura');
+    await shot(page, '14b-bau');
+    check('Cena 4: o baú tem quatro pinos', await ex(page, () => window.__game.scene.getScene('Overlay').debug.pins?.length === 4 || window.__game.scene.getScene('Overlay').data_.pins === 4));
+    await pickLock(page);
+    await waitOverlay(page, 'closeup');
+    check('Cena 4: o baú abre e mostra as cartas', await has(page, 'cartas_pais'));
+    await closeOverlay(page);
+    await finishDialogue(page);
     await teleport(page, 860); await interact(page);
     await shot(page, '15-aleksander');
     await finishDialogue(page);
@@ -242,7 +257,7 @@ async function playChapter (page) {
     await sleep(300);
     await shot(page, '17-pistas-ligadas');
     await waitFor(page, () => !window.__game.scene.isActive('Overlay'), null, 8000);
-    check('Pistas: as três ligações resolvem o quadro', await flag(page, 'pistas_ligadas'));
+    check('Pistas: as seis ligações resolvem o quadro', await flag(page, 'pistas_ligadas'));
     await finishDialogue(page);
     await teleport(page, 130); await interact(page);
 
@@ -325,17 +340,7 @@ async function playChapter (page) {
     await waitOverlay(page, 'fechadura');
     check('Gaveta: ganha o grampo antes', await has(page, 'grampo'));
     await shot(page, '23-fechadura');
-    // Tenta até 12 vezes (um toque fora da marca só faz o grampo escorregar)
-    for (let i = 0; i < 12 && !(await ex(page, () => window.__game.scene.getScene('Overlay').children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique')))); i++) {
-        const ready = await page.waitForFunction(() => {
-            const o = window.__game.scene.getScene('Overlay');
-            if (o.data_.mode !== 'fechadura' || o.children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique'))) { return 'pronto'; }
-            const d = o.debug; const c = d.zone.x + d.zoneW / 2; return Math.abs(d.marker.x - c) < 14 ? 'marca' : false;
-        }, { polling: 'raf', timeout: 8000 }).then(h => h.jsonValue());
-        if (ready === 'pronto') { break; }
-        await page.keyboard.press('Space');
-        await sleep(150);
-    }
+    await pickLock(page);
     await waitOverlay(page, 'closeup');
     check('Gaveta: três pinos abrem e mostram o documento', (await has(page, 'documento_dartois')) && (await has(page, 'chave_latao')));
     await closeOverlay(page);
@@ -713,3 +718,17 @@ await browser.close();
 const failed = results.filter(r => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} verificações passaram`);
 process.exit(failed ? 1 : 0);
+
+// Fechadura: aperta Espaço quando o pino passa na marca, até abrir (um toque fora só faz o grampo escorregar)
+async function pickLock(page) {
+    for (let i = 0; i < 16 && !(await ex(page, () => window.__game.scene.getScene('Overlay').children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique')))); i++) {
+        const ready = await page.waitForFunction(() => {
+            const o = window.__game.scene.getScene('Overlay');
+            if (o.data_.mode !== 'fechadura' || o.children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique'))) { return 'pronto'; }
+            const d = o.debug; const c = d.zone.x + d.zoneW / 2; return Math.abs(d.marker.x - c) < 14 ? 'marca' : false;
+        }, { polling: 'raf', timeout: 12000 }).then(h => h.jsonValue());
+        if (ready === 'pronto') { break; }
+        await page.keyboard.press('Space');
+        await sleep(150);
+    }
+}

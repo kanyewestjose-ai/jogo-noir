@@ -280,7 +280,11 @@ export const LEVELS = {
             { id: 'lampiao2', texture: 'lampiao', x: 1900, layer: 'back' }
         ],
         lights: [ { x: 420, y: 260, radius: 340, intensity: 1.5 }, { x: 1900, y: 260, radius: 340, intensity: 1.5 }, { x: 760, y: 420, radius: 300, intensity: 1.0, flicker: false } ],
-        npcs: [ { id: 'vendedora', texture: 'vendedora', x: 880, dialogue: 'vendedora', flipX: true } ],
+        npcs: [
+            { id: 'vendedora', texture: 'vendedora', x: 880, dialogue: 'vendedora', flipX: true },
+            { id: 'kelly', texture: 'vizinha', x: 1650, dialogue: 'kelly', flipX: true },
+            { id: 'booth', texture: 'vizinho', x: 2150, dialogue: 'booth', flipX: true }
+        ],
         exits: { casa: { x: 2420, label: 'Entrar em casa', to: 'salford_casa' } },
         checkpoint: { x: 200 }
     },
@@ -298,12 +302,36 @@ export const LEVELS = {
             { id: 'porta', texture: 'porta', x: 130, layer: 'back' },
             { id: 'poltrona', texture: 'poltrona', x: 480, layer: 'back', inspect: 'A poltrona do pai. Ninguém senta nela, nem o Aleksander.' },
             { id: 'mesa_cha', texture: 'mesa_cha', x: 640, layer: 'front' },
+            { id: 'bau', texture: 'bau', x: 300, layer: 'front',
+                use: { label: 'Abrir o baú dos pais', puzzle: 'fechadura', puzzleData: { pins: 4, title: 'O baú dos pais', openText: 'Clique. O baú abriu, depois de onze anos.' },
+                    before: 'grampo', give: 'cartas_pais', once: 'bau_aberto', closeup: 'closeup_cartas_pais', after: 'bau_fim',
+                    requires: { flag: 'falou_kelly' }, lockedText: 'O baú do pai. Trancado desde o enterro. Nunca soube onde ficou a chave.', doneText: 'Só sobrou o cheiro de cânfora.' } },
             { id: 'foto', texture: 'foto_parede', x: 1240, y: 420, layer: 'back',
                 use: { label: 'Pegar a fotografia', give: 'fotografia_pais', once: 'pegou_foto', closeup: 'closeup_fotografia', requires: { flag: 'falou_aleksander' }, lockedText: 'Primeiro, quero ver o Aleksander.', doneText: 'A fotografia está comigo.' } },
             { id: 'quadro_pistas', texture: 'quadro_pistas', x: 1520, y: 440, layer: 'back',
                 use: { label: 'Ligar as pistas', puzzle: 'pistas', once: 'pistas_ligadas', after: 'pistas_fim',
-                    requires: { all: [ { item: 'carta_lacrada' }, { item: 'recorte' }, { item: 'fotografia_pais' } ] },
-                    lockedText: 'Ainda falta uma peça: a fotografia dos pais.', doneText: 'Ancoats, depois Victoria Park.' } }
+                    // 6 pistas: cada uma da esquerda leva a uma conclusão da direita
+                    puzzleData: {
+                        left: [
+                            { id: 'carta', text: 'Carta lacrada (brasão no lacre)' },
+                            { id: 'recorte', text: 'Recorte do jornaleiro (a mansão)' },
+                            { id: 'foto', text: 'Fotografia dos pais (o portão atrás)' },
+                            { id: 'edicao', text: 'Edição de março de 1894 (dois mortos)' },
+                            { id: 'cartas', text: 'Carta do pai à fábrica (sem resposta)' },
+                            { id: 'doyle', text: 'Doyle no trem (carroções cheios)' }
+                        ],
+                        right: [
+                            { id: 'doyle', text: 'James esconde alguma coisa' },
+                            { id: 'foto', text: 'Fábrica de alúmen de Ancoats' },
+                            { id: 'cartas', text: 'Os donos foram avisados' },
+                            { id: 'carta', text: "Família D'Artois" },
+                            { id: 'edicao', text: 'Os vapores já tinham matado' },
+                            { id: 'recorte', text: 'Victoria Park, Manchester' }
+                        ],
+                        doneText: 'Seis pistas, um fio só: a fábrica, depois a mansão.'
+                    },
+                    requires: { all: [ { item: 'carta_lacrada' }, { item: 'recorte' }, { item: 'fotografia_pais' }, { item: 'edicao_antiga' }, { item: 'cartas_pais' }, { flag: 'falou_doyle' } ] },
+                    lockedText: 'Ainda faltam peças: a fotografia na parede e o que o pai guardou no baú.', doneText: 'Ancoats, depois Victoria Park.' } }
         ],
         lights: [ { x: 640, y: 420, radius: 320, intensity: 1.8 }, { x: 1000, y: 280, radius: 380, intensity: 1.0, flicker: false }, { x: 1500, y: 420, radius: 260, intensity: 1.2 } ],
         npcs: [ { id: 'aleksander', texture: 'aleksander', x: 860, dialogue: 'aleksander', flipX: true, scale: 0.9 } ],

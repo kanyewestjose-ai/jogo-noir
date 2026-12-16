@@ -94,5 +94,12 @@
         "description": "Pagamento da florista por buscar as violetas. Com os pence do avental, dá para um bilhete de terceira classe.",
         "type": "item",
         "stackable": false
+    },
+    "cartas_pais": {
+        "name": "Cartas do baú",
+        "description": "Recibos com descontos, o bilhete do médico e a carta do pai à fábrica, de 1893, devolvida sem abrir.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_cartas_pais"
     }
 }

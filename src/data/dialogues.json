@@ -270,7 +270,7 @@
             },
             "depois": {
                 "speaker": "Aleksander",
-                "text": "Use o quadro de pistas. Você sempre diz que pensa melhor com as coisas pregadas na parede.",
+                "text": "Use o quadro de pistas. E a senhora Kelly perguntou de você: ela lembra do pai.",
                 "next": null
             },
             "fim": {
@@ -299,12 +299,12 @@
         "nodes": {
             "n0": {
                 "speaker": "Geneviève",
-                "text": "A carta tem o brasão. O recorte fala de Victoria Park. E a fotografia... a fábrica de Ancoats.",
+                "text": "Os D'Artois são donos da fábrica. Os vapores já tinham matado, e eles foram avisados pelo meu pai.",
                 "next": "n1"
             },
             "n1": {
                 "speaker": "Geneviève",
-                "text": "Primeiro, a fábrica. Depois, a mansão.",
+                "text": "E agora James esconde alguma coisa naqueles carroções. Primeiro, a fábrica. Depois, a mansão.",
                 "next": null
             }
         }
@@ -936,6 +936,103 @@
             "depois": {
                 "speaker": "Doyle",
                 "text": "Durma, menina. Eu fico de olho no fiscal.",
+                "next": null
+            }
+        }
+    },
+    "kelly": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "falou_kelly"
+                },
+                "node": "depois"
+            }
+        ],
+        "start": "k0",
+        "nodes": {
+            "k0": {
+                "speaker": "Sra. Kelly",
+                "text": "Geneviève Rousseau! Menina, você está a cara da sua mãe.",
+                "next": "k1"
+            },
+            "k1": {
+                "speaker": "Geneviève",
+                "text": "Bom dia, senhora Kelly. A senhora lembra dos últimos meses do meu pai?",
+                "next": "k2"
+            },
+            "k2": {
+                "speaker": "Sra. Kelly",
+                "text": "Lembro. Ele escrevia de noite, tossindo, à luz de vela. Cartas para a fábrica. Guardava tudo no baú, debaixo da cama.",
+                "next": "k3"
+            },
+            "k3": {
+                "speaker": "Sra. Kelly",
+                "text": "A chave foi enterrada com ele, que Deus o tenha. Mas moça que trabalha sabe abrir uma fechadura com um grampo, não sabe?",
+                "set": {
+                    "falou_kelly": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Sra. Kelly",
+                "text": "O baú, menina. Debaixo da cama do seu pai.",
+                "next": null
+            }
+        }
+    },
+    "booth": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "falou_booth"
+                },
+                "node": "depois"
+            }
+        ],
+        "start": "b0",
+        "nodes": {
+            "b0": {
+                "speaker": "Sr. Booth",
+                "text": "A filha do Rousseau. Seu pai era o único que tinha coragem de reclamar dos vapores.",
+                "next": "b1"
+            },
+            "b1": {
+                "speaker": "Sr. Booth",
+                "text": "O médico do bairro escreveu um bilhete dizendo que eram os pulmões, queimados. A fábrica disse que era tísica, coisa de pobre.",
+                "next": "b2"
+            },
+            "b2": {
+                "speaker": "Geneviève",
+                "text": "E ninguém fez nada?",
+                "next": "b3"
+            },
+            "b3": {
+                "speaker": "Sr. Booth",
+                "text": "Quem fazia, perdia o emprego. Eu fiquei quieto. Até hoje me arrependo.",
+                "set": {
+                    "falou_booth": true
+                },
+                "next": null
+            },
+            "depois": {
+                "speaker": "Sr. Booth",
+                "text": "Se for mexer com aquela gente, vá de dia e não vá sozinha.",
+                "next": null
+            }
+        }
+    },
+    "bau_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Recibos de salário com descontos por \"faltas\". Um bilhete do médico: pulmões queimados por vapores.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "E a carta do pai aos donos, de 1893, pedindo ventilação. Voltou fechada. Eles nem abriram.",
                 "next": null
             }
         }

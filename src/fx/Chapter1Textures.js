@@ -14,6 +14,8 @@ const PEOPLE = {
     jornaleiro: { kind: 'man', coat: '#555555', hair: '#202020', hat: 'cap', hatColor: '#2a2a2a' },
     passante: { kind: 'man', coat: '#181818', hair: '#2a2a2a', hat: 'bowler' },
     operario: { kind: 'man', coat: '#3c3c3c', hair: '#202020', hat: 'cap', hatColor: '#1c1c1c', mustache: true },
+    vizinha: { kind: 'woman', blouse: '#5a5a5a', skirt: '#1e1e1e', hair: '#b0b0b0', bun: true, apron: true },
+    vizinho: { kind: 'man', coat: '#4a4a4a', hair: '#c0c0c0', hat: 'cap', hatColor: '#2e2e2e' },
     florista: { kind: 'woman', blouse: '#7a7a7a', skirt: '#2a2a2a', hair: '#3a3a3a', bun: true, apron: true, hat: 'lady', hatColor: '#444444' },
     fiscal: { kind: 'man', coat: '#141414', hair: '#2a2a2a', hat: 'cap', hatColor: '#0c0c0c', mustache: true },
     informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
@@ -216,6 +218,12 @@ function props (scene) {
         ctx.fillStyle = grey(26); ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = grey(6); ctx.fillRect(18, 30, w - 36, h - 30);   // vão escuro para se esconder
         ctx.fillStyle = grey(40); ctx.fillRect(0, h - 14, w, 14);       // degrau
+    });
+    canvas(scene, 'bau', 200, 130, (ctx, w, h) => {
+        ctx.fillStyle = grey(34); ctx.fillRect(0, 30, w, h - 30);
+        ctx.fillStyle = grey(46); ctx.beginPath(); ctx.moveTo(0, 34); ctx.quadraticCurveTo(w / 2, -6, w, 34); ctx.fill();
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 50, w, 8); ctx.fillRect(30, 30, 10, h - 30); ctx.fillRect(w - 40, 30, 10, h - 30);
+        ctx.fillStyle = grey(150); ctx.fillRect(w / 2 - 12, 56, 24, 30); ctx.fillStyle = grey(20); ctx.fillRect(w / 2 - 3, 66, 6, 12);
     });
     canvas(scene, 'violetas', 40, 30, (ctx) => {
         ctx.fillStyle = grey(60); ctx.fillRect(17, 14, 6, 16);
@@ -458,6 +466,20 @@ function closeups (scene) {
         ];
         lines.forEach((l, i) => ctx.fillText(l, 90, 210 + i * 28));
         ctx.fillStyle = grey(80); for (let y = 340; y < h - 30; y += 18) { ctx.fillRect(90, y, w - 180 - (y % 3) * 40, 3); }
+    });
+    paper('closeup_cartas_pais', (ctx, w, h) => {
+        ctx.save(); ctx.translate(200, 230); ctx.rotate(-0.08);
+        ctx.fillStyle = grey(225); ctx.fillRect(-170, -170, 340, 330);
+        ctx.fillStyle = grey(30); ctx.font = 'italic 17px Georgia'; ctx.textAlign = 'left';
+        [ 'Salford, 2 de outubro de 1893', '', "Aos senhores D'Artois,", 'Os vapores da sala de alúmen', 'queimam o peito dos homens.', 'Pedimos ventilação, por Deus.', '', '        Henri Rousseau' ].forEach((l, i) => ctx.fillText(l, -150, -130 + i * 30));
+        ctx.restore();
+        ctx.save(); ctx.translate(520, 200); ctx.rotate(0.1);
+        ctx.fillStyle = grey(200); ctx.fillRect(-120, -110, 240, 150);
+        ctx.fillStyle = grey(40); ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('DEVOLVIDA AO REMETENTE', 0, -70);
+        ctx.font = '14px Georgia'; ctx.fillText('(não aberta)', 0, -46);
+        ctx.fillStyle = grey(70); ctx.fillRect(-90, -20, 180, 3); ctx.fillRect(-90, 0, 140, 3);
+        ctx.restore();
+        ctx.fillStyle = grey(60); ctx.font = 'italic 16px Georgia'; ctx.textAlign = 'center'; ctx.fillText('Bilhete do médico: "pulmões queimados por vapores"', 520, 360);
     });
     paper('closeup_artigo', (ctx, w, h) => {
         ctx.fillStyle = grey(25); ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center'; ctx.fillText('(artigo sem assinatura)', w / 2, 60);

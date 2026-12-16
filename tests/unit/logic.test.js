@@ -225,7 +225,10 @@ export function registerLogicTests (data) {
             s.inventory.remove('xelins'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
             talk('doyle'); s.setFlag('dormiu_trem');
             expect(s.quests.status('cena3')).toBe('done');
-            s.quests.start('cena4'); s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
+            s.quests.start('cena4'); talk('kelly'); expect(s.state.flags.falou_kelly).toBe(true);
+            s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
+            expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'bau').use.requires, s.state)).toBe(true);
+            s.giveItem('cartas_pais'); s.setFlag('bau_aberto');
             expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'quadro_pistas').use.requires, s.state)).toBe(true);
             s.setFlag('pistas_ligadas'); s.setFlag('chegou_ancoats');
             expect(s.quests.status('cena4')).toBe('done');
