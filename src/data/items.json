@@ -20,7 +20,7 @@
     },
     "carta_lacrada": {
         "name": "Carta lacrada",
-        "description": "Envelope grosso, lacre escuro com o brasão D'Artois. Caiu de uma carruagem em Fleet Street.",
+        "description": "Envelope grosso, lacre escuro com o brasão D'Artois. Caiu do secretário de James D'Artois, perto de Euston.",
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_carta_lacrada"

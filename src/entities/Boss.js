@@ -7,13 +7,14 @@ export const LANTERN_Y = FLOOR_Y - 100;
 // O chefe faz a ronda entre a sala dele e o fundo da redação, com um lampião na mão.
 // Estados: 'walk' | 'wait' | 'away' (dentro da sala, distraído pela Anne)
 export class Boss extends Phaser.GameObjects.Sprite {
-    constructor (scene, { from, to, waitMs }) {
+    constructor (scene, { from, to, waitMs, speed }) {
         super(scene, from, FLOOR_Y, 'chefe', 'idle-0');
         scene.add.existing(this);
         this.setOrigin(0.5, 1).setScale(CHAR_SCALE).setDepth(8);
         this.home = from;
         this.ends = [ from, to ];
         this.waitMs = waitMs;
+        this.speed = speed ?? BOSS_SPEED;
         this.target = 1;            // índice de this.ends para onde está indo
         this.facing = -1;
         this.mode = 'wait';
@@ -63,7 +64,7 @@ export class Boss extends Phaser.GameObjects.Sprite {
             const goal = this.ends[this.target];
             const dir = Math.sign(goal - this.x);
             this.facing = dir || this.facing;
-            this.x += dir * BOSS_SPEED * (delta / 1000);
+            this.x += dir * this.speed * (delta / 1000);
             this.play('chefe-walk', true);
             if ((dir > 0 && this.x >= goal) || (dir < 0 && this.x <= goal) || dir === 0) {
                 this.x = goal;

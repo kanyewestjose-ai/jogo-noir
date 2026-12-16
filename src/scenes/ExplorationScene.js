@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../data/levels.js';
-import { LOW_QUALITY, FLOOR_Y, GAME_HEIGHT, BOSS_VISION, WRITE_SECONDS, CHAR_SCALE } from '../config.js';
+import { LOW_QUALITY, FLOOR_Y, GAME_HEIGHT, BOSS_VISION, WRITE_SECONDS, CHAR_SCALE, FONT } from '../config.js';
 import { Player } from '../entities/Player.js';
 import { NPC } from '../entities/NPC.js';
 import { Boss, LANTERN_Y } from '../entities/Boss.js';
@@ -9,6 +9,7 @@ import { AudioManager } from '../systems/AudioManager.js';
 import { Weather } from '../fx/Weather.js';
 import { applyNoirCamera, setupLights, updateGrain } from '../fx/NoirLook.js';
 import { bossSees, stepSuspicion, isHidden } from '../core/Stealth.js';
+import { startCoachman, stepCoachman, coachmanSees } from '../core/Follow.js';
 
 // Profundidades (quem fica na frente de quem) em câmera lateral.
 const DEPTH = { city: -300, rain: -290, facade: -250, wall: -200, window: -190, floor: -150, back: -50, detail: -48, hidden: -60, front: 50, foreground: 80 };
@@ -72,11 +73,15 @@ export class ExplorationScene extends Phaser.Scene {
 
         this._buildNpcs();
         if (L.boss) {
-            this.boss = new Boss(this, L.boss);
+            // Segunda ronda: depois de uma condição (ex.: voltar do porão), o chefe anda mais rápido e para menos.
+            const r2 = L.boss.round2;
+            this.bossRound2 = Boolean(r2 && this.session.check(r2.if));
+            this.boss = new Boss(this, this.bossRound2 ? { ...L.boss, ...r2 } : L.boss);
             this.lit.push(this.boss);
         }
         this._buildInteractions();
         if (L.chase) { this._buildChase(); }
+        if (L.follow) { this._buildFollow(); }
         this.physics.add.collider(this.player, this.solids);
 
         // Câmera lateral: segue só na horizontal, com um pouco de folga.
@@ -143,6 +148,11 @@ export class ExplorationScene extends Phaser.Scene {
             this.time.delayedCall(700, () => {
                 if (L.introFlag) { state.flags[L.introFlag] = true; this.session.save(); }
                 this.runDialogue(L.intro);
+            });
+        } else if (this.bossRound2 && L.boss.round2.dialogue && !state.flags[L.boss.round2.flag]) {
+            this.time.delayedCall(700, () => {
+                state.flags[L.boss.round2.flag] = true; this.session.save();
+                this.runDialogue(L.boss.round2.dialogue);
             });
         }
         this.session.save();
@@ -215,7 +225,7 @@ export class ExplorationScene extends Phaser.Scene {
     _buildProps () {
         this.propImages = {};
         for (const p of this.level.props || []) {
-            if (!p.texture) { continue; }
+            if (!p.texture || !this.session.check(p.if)) { continue; }
             const front = p.layer === 'front';
             const y = p.y ?? (front ? FRONT_Y : BACK_Y);
             const img = this.add.image(p.x, y, p.texture).setOrigin(0.5, 1).setDepth(front ? DEPTH.front : DEPTH.back);
@@ -261,7 +271,7 @@ export class ExplorationScene extends Phaser.Scene {
         const em = this.session.emitter;
         const say = (t) => em.emit('ui:message', t);
 
-        for (const p of L.props || []) {
+        for (const p of (L.props || []).filter(q => this.session.check(q.if))) {
             if (p.inspect) {
                 this.interactions.add({ x: p.x, y: FLOOR_Y, label: 'Examinar', radius: p.radius ?? 110, iconOffset: 260, onInteract: () => { say(p.inspect); this.player.act('gen-think', 900); } });
             }
@@ -529,6 +539,83 @@ export class ExplorationScene extends Phaser.Scene {
         });
     }
 
+    // ---------------------------------------------------------------- seguir a carruagem
+    _buildFollow () {
+        const F = this.level.follow;
+        const done = Boolean(this.session.state.flags[F.doneFlag]);
+        const car = this.add.image(done ? F.endX : F.startX, BACK_Y, F.texture).setOrigin(0.5, 1).setDepth(DEPTH.back + 1);
+        this.lit.push(car);
+        const alert = this.add.text(car.x - 90, BACK_Y - 300, '!', { fontFamily: FONT, fontSize: '64px', color: '#ffffff', stroke: '#000000', strokeThickness: 8 }).setOrigin(0.5).setDepth(20).setVisible(false);
+        this.follow = { F, car, alert, coach: startCoachman(F), running: false, done };
+    }
+
+    _updateFollow (delta) {
+        const fo = this.follow;
+        const F = fo.F;
+        const em = this.session.emitter;
+        if (fo.done || this.busy) { return; }
+        if (!fo.running) {
+            // Começa quando ela anda depois do monólogo de entrada.
+            if (this.inputState.locked || this.player.x < this.level.spawns.inicio.x + 30) { return; }
+            fo.running = true;
+        }
+        const before = fo.coach.phase;
+        fo.coach = stepCoachman(fo.coach, delta, F);
+        if (fo.coach.phase === 'warn' && before !== 'warn') { em.emit('ui:message', F.warnText); }
+        const looking = fo.coach.phase === 'look';
+        // A carruagem não para enquanto ele olha: só anda mais devagar.
+        fo.car.x = Math.min(F.endX, fo.car.x + F.speed * (looking ? 0.5 : 1) * delta / 1000);
+        fo.alert.setPosition(fo.car.x - 90, BACK_Y - 300).setVisible(fo.coach.phase !== 'drive');
+        fo.alert.setText(looking ? 'O' : '!');
+
+        const hidden = isHidden({ inHideSpot: this.player.state === 'hidden', crouching: this.player.crouching, playerX: this.player.x, covers: this.covers });
+        this.hidden = hidden;
+        const sees = coachmanSees({ carX: fo.car.x, playerX: this.player.x, phase: fo.coach.phase, hidden, vision: F.vision });
+        this.suspicion = stepSuspicion(this.suspicion, { sees, distance: Math.max(0, fo.car.x - this.player.x), vision: F.vision, dtMs: delta * 1.6 });
+        em.emit('stealth:update', { suspicion: this.suspicion, hidden, sees });
+        const gap = fo.car.x - this.player.x;
+        em.emit('chase:update', { gap, max: F.maxGap, label: 'A carruagem', farText: 'Ela está se afastando!' });
+        if (this.suspicion >= 1) { this._followFail(F.seenText); return; }
+        if (gap > F.maxGap) { this._followFail(F.lostText); return; }
+        if (fo.car.x >= F.endX) {
+            fo.done = true;
+            fo.alert.setVisible(false);
+            em.emit('chase:update', null);
+            em.emit('stealth:update', { suspicion: 0, hidden: false, sees: false });
+            this.suspicion = 0;
+            this.session.setFlag(F.doneFlag);
+            this.storePlayerPosition();
+            this.session.save();
+            if (F.doneDialogue) { this.runDialogue(F.doneDialogue); }
+        }
+    }
+
+    _followFail (text) {
+        const fo = this.follow;
+        const em = this.session.emitter;
+        this.busy = true;
+        this.inputState.locked = true;
+        if (this.player.state === 'hidden') { this.player.leaveHiding(); em.emit('player:hidden', false); }
+        this.player.stop();
+        em.emit('chase:update', null);
+        em.emit('ui:message', text);
+        this.cameras.main.shake(180, 0.005);
+        this.time.delayedCall(1300, () => {
+            this.cameras.main.fadeOut(400, 0, 0, 0);
+            this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+                this.player.body.reset(this.level.spawns.inicio.x, FLOOR_Y);
+                fo.car.x = fo.F.startX;
+                fo.coach = startCoachman(fo.F);
+                fo.running = false;
+                this.suspicion = 0;
+                em.emit('stealth:update', { suspicion: 0, hidden: false, sees: false });
+                this.cameras.main.fadeIn(400, 0, 0, 0);
+                this.inputState.locked = false;
+                this.busy = false;
+            });
+        });
+    }
+
     // Ancoats: o ladrãozinho surge correndo, leva o caderno e foge para os becos.
     _roubo () {
         const em = this.session.emitter;
@@ -685,6 +772,7 @@ export class ExplorationScene extends Phaser.Scene {
 
         if (this.level.triggers) { this._updateTriggers(); }
         if (this.chase) { this._updateChase(delta); }
+        if (this.follow) { this._updateFollow(delta); }
 
         // Escrita do artigo
         const flags = this.session.state.flags;

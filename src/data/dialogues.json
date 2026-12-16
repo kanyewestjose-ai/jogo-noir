@@ -134,7 +134,7 @@
             },
             "n2": {
                 "speaker": "Jornaleiro",
-                "text": "Vi. Um cavalheiro desceu com pressa e deixou cair um envelope. Nem olhou para trás.",
+                "text": "Vi. Um cavalheiro desceu com pressa e entrou no pub The Iron Lamb. O cocheiro ficou esperando na chuva.",
                 "next": "n3"
             },
             "n3": {
@@ -153,7 +153,7 @@
             },
             "depois": {
                 "speaker": "Jornaleiro",
-                "text": "O envelope caiu perto das rodas da carruagem. Corre antes que a chuva desmanche!",
+                "text": "O cavalheiro ainda está no pub. Lá dentro tem um velho que sabe tudo desta rua. Se ele quiser falar.",
                 "next": null
             }
         },
@@ -647,6 +647,154 @@
             "n1": {
                 "speaker": "Geneviève",
                 "text": "Agora tenho fatos, não só raiva. Hora de escrever.",
+                "next": null
+            }
+        }
+    },
+    "ronda2": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Passos mais rápidos lá em cima. Alguém ouviu o cadeado.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "O chefe dobrou a ronda. Agora ele quase não para. Vou ter que ser mais rápida que ele.",
+                "next": null
+            }
+        }
+    },
+    "pub_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "The Iron Lamb. Cheiro de cerveja velha e de lenha molhada.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "O cavalheiro já saiu pela porta dos fundos. Mas aquele homem no canto viu tudo.",
+                "next": null
+            }
+        }
+    },
+    "informante": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "informante_ok"
+                },
+                "node": "depois"
+            }
+        ],
+        "start": "i0",
+        "nodes": {
+            "i0": {
+                "speaker": "Quill",
+                "text": "Uma moça sozinha no Iron Lamb à meia-noite. Ou é coragem, ou é problema.",
+                "next": "i1"
+            },
+            "i1": {
+                "speaker": "Quill",
+                "text": "Fale logo. O que você quer?",
+                "choices": [
+                    {
+                        "text": "Quero saber de quem é a carruagem preta lá fora.",
+                        "next": "i2"
+                    },
+                    {
+                        "text": "Quero saber quem é o senhor.",
+                        "next": "fechou"
+                    }
+                ]
+            },
+            "i2": {
+                "speaker": "Quill",
+                "text": "Hum. E por que eu contaria isso a você?",
+                "choices": [
+                    {
+                        "text": "Porque eu pago bem.",
+                        "next": "riso"
+                    },
+                    {
+                        "text": "Porque o senhor escrevia sobre as fábricas de Ancoats.",
+                        "next": "i3"
+                    }
+                ]
+            },
+            "riso": {
+                "speaker": "Quill",
+                "text": "Com salário de faxineira? Guarde seus pence. Perguntas demais e nenhuma boa.",
+                "next": null
+            },
+            "i3": {
+                "speaker": "Quill",
+                "text": "...Faz onze anos que ninguém lembra disso. Está bem. A carruagem é dos D'Artois. O cavalheiro é o secretário de James D'Artois.",
+                "next": "i4"
+            },
+            "i4": {
+                "speaker": "Quill",
+                "text": "Toda noite ele leva a correspondência até Euston, para o trem de Manchester. E se o cocheiro perceber que você está atrás dele?",
+                "choices": [
+                    {
+                        "text": "Eu vou falar com ele direto.",
+                        "next": "fechou"
+                    },
+                    {
+                        "text": "Eu sei andar na sombra.",
+                        "next": "i5"
+                    }
+                ]
+            },
+            "i5": {
+                "speaker": "Quill",
+                "text": "Então ande. Fique a uma distância de uma rua, e se abaixe quando ele virar a cabeça. Ele sempre vira.",
+                "set": {
+                    "informante_ok": true
+                },
+                "next": null
+            },
+            "fechou": {
+                "speaker": "Quill",
+                "text": "Perguntas demais e nenhuma boa, moça. Volte quando souber o que quer.",
+                "next": null
+            },
+            "depois": {
+                "speaker": "Quill",
+                "text": "Ainda aqui? A carruagem já está saindo. Corra, mas sem fazer barulho.",
+                "next": null
+            }
+        }
+    },
+    "holborn_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Lá vai ela, subindo para Holborn. Uma rua de distância, como o Quill disse.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Quando o cocheiro virar a cabeça, eu me abaixo atrás de alguma coisa ou entro num vão de porta.",
+                "next": null
+            }
+        }
+    },
+    "seguiu_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Ela parou. O secretário desceu correndo para a estação, com as cartas debaixo do braço.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Uma delas escorregou na calçada. Ninguém viu. Só eu.",
                 "next": null
             }
         }

@@ -4,6 +4,7 @@ import { createNewState } from '../../src/core/GameState.js';
 import { Inventory } from '../../src/core/Inventory.js';
 import { SaveSystem, MemoryStorage } from '../../src/core/SaveSystem.js';
 import { GameSession } from '../../src/core/GameSession.js';
+import { startCoachman, stepCoachman, coachmanSees } from '../../src/core/Follow.js';
 import { bossSees, stepSuspicion, isHidden } from '../../src/core/Stealth.js';
 import { LEVELS } from '../../src/data/levels.js';
 
@@ -153,6 +154,26 @@ export function registerLogicTests (data) {
         });
     });
 
+    describe('Seguir a carruagem', () => {
+        it('o cocheiro alterna dirigir, avisar e olhar, em ciclo', () => {
+            const cfg = { pattern: [ 1000, 500 ], warnMs: 200, lookMs: 300 };
+            let st = startCoachman(cfg);
+            st = stepCoachman(st, 999, cfg); expect(st.phase).toBe('drive');
+            st = stepCoachman(st, 2, cfg); expect(st.phase).toBe('warn');
+            st = stepCoachman(st, 200, cfg); expect(st.phase).toBe('look');
+            st = stepCoachman(st, 300, cfg); expect(st.phase).toBe('drive');
+            st = stepCoachman(st, 501, cfg); expect(st.phase).toBe('warn');
+        });
+        it('só vê quem está atrás, à vista, quando ele olha; colado sempre vê', () => {
+            const base = { carX: 1000, vision: 500 };
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'drive', hidden: false })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'look', hidden: false })).toBe(true);
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'look', hidden: true })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 300, phase: 'look', hidden: false })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 960, phase: 'drive', hidden: true })).toBe(true);
+        });
+    });
+
     describe('Capítulo 1 (dados)', () => {
         it('cenários apontam para diálogos, itens, missões e cenários que existem', () => {
             const missing = [];
@@ -160,6 +181,7 @@ export function registerLogicTests (data) {
             const item = (id, where) => { if (id && !data.items[id]) { missing.push(`item ${id} (${where})`); } };
             for (const [ lid, L ] of Object.entries(LEVELS)) {
                 dlg(L.intro, lid);
+                if (L.boss?.round2) { dlg(L.boss.round2.dialogue, lid); }
                 if (L.quest && !data.quests[L.quest]) { missing.push(`missão ${L.quest} (${lid})`); }
                 for (const n of L.npcs || []) { dlg(n.dialogue, lid); }
                 for (const p of L.pickups || []) { item(p.item, lid); }
@@ -186,7 +208,12 @@ export function registerLogicTests (data) {
             expect(LEVELS.redacao.writeDesk.facts.filter(f => f.true).length).toBe(3);
             s.giveItem('artigo'); s.setFlag('cena1_concluida');
             expect(s.quests.status('cena1')).toBe('done');
-            s.quests.start('cena2'); talk('jornaleiro'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
+            s.quests.start('cena2'); talk('jornaleiro');
+            // Informante: a resposta certa em cada rodada (1, 1, 1); uma errada fecha a conversa.
+            const rr = s.createDialogue('informante'); let vv = rr.start(); const picks = [ 0, 1, 1 ]; let g2 = 0;
+            while (vv && g2++ < 30) { vv = vv.choices.length ? rr.choose(picks.shift()) : rr.next(); }
+            expect(s.state.flags.informante_ok).toBe(true);
+            s.setFlag('seguiu_carruagem'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
             expect(s.quests.status('cena2')).toBe('done');
             s.quests.start('cena3'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
             expect(s.quests.status('cena3')).toBe('done');

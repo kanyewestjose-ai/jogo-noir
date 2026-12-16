@@ -49,7 +49,11 @@ export const LEVELS = {
             { id: 'anne', texture: 'anne', x: 1250, dialogue: 'anne', flipX: false },
             { id: 'tipografo', texture: 'tipografo', x: 2700, dialogue: 'tipografo', flipX: true }
         ],
-        boss: { from: 2560, to: 620, waitMs: 2200 },
+        boss: {
+            from: 2560, to: 620, waitMs: 2200,
+            // Segunda ronda: depois do porão, o chefe ouviu algo; anda mais rápido e para menos.
+            round2: { if: { item: 'edicao_antiga' }, speed: 95, waitMs: 1200, dialogue: 'ronda2', flag: 'viu_ronda2' }
+        },
         exits: { saida: { x: 170, requires: { item: 'artigo' }, lockedText: 'Ainda não. O artigo não está pronto.', to: 'fleet_street', setFlag: 'cena1_concluida' } },
         pickups: [ { id: 'caderno', item: 'caderno', x: 440, label: 'Pegar caderno' } ],
         // Antes de escrever: provas do porão e escolher, entre 6 anotações, as 3 verdadeiras.
@@ -101,15 +105,16 @@ export const LEVELS = {
         ambient: 0x5a5a5a,
         weather: { rain: true, fog: true, lightning: true },
         quest: 'cena2', intro: 'rua_intro', introFlag: 'viu_rua',
-        spawns: { inicio: { x: 240 } },
+        spawns: { inicio: { x: 240 }, pub: { x: 2450 } },
         walls: [ { x: 0, w: 60 } ],
         props: [
             { id: 'porta_jornal', texture: 'porta_jornal', x: 150, layer: 'back', inspect: 'A porta do jornal. Lá dentro, a Anne ainda deve estar tremendo.' },
             { id: 'lampiao1', texture: 'lampiao', x: 520, layer: 'back' },
             { id: 'placa', texture: 'placa_rua', x: 760, layer: 'back', inspect: 'Fleet Street. A rua onde as palavras viram dinheiro, e o dinheiro decide as palavras.' },
             { id: 'lampiao2', texture: 'lampiao', x: 1320, layer: 'back' },
-            { id: 'carruagem', texture: 'carruagem', x: 1760, layer: 'back', inspect: 'Uma carruagem preta. Na porta, um brasão que eu já vi no meu caderno.' },
+            { id: 'carruagem', texture: 'carruagem', x: 1760, layer: 'back', if: { notFlag: 'informante_ok' }, inspect: 'Uma carruagem preta. Na porta, um brasão que eu já vi no meu caderno. O cocheiro cochila na boleia.' },
             { id: 'lampiao3', texture: 'lampiao', x: 2200, layer: 'back' },
+            { id: 'porta_pub', texture: 'porta_pub', x: 2450, layer: 'back' },
             { id: 'lampiao4', texture: 'lampiao', x: 2900, layer: 'back' }
         ],
         lights: [
@@ -121,11 +126,75 @@ export const LEVELS = {
         ],
         npcs: [
             { id: 'jornaleiro', texture: 'jornaleiro', x: 1060, dialogue: 'jornaleiro', flipX: true, scale: 0.92 },
-            { id: 'passante', texture: 'passante', x: 2500, dialogue: 'passante', flipX: true }
+            { id: 'passante', texture: 'passante', x: 2760, dialogue: 'passante', flipX: true }
         ],
-        pickups: [ { id: 'carta', item: 'carta_lacrada', x: 1880, label: 'Pegar o envelope', texture: 'envelope', y: 652, if: { flag: 'falou_jornaleiro' }, closeup: 'closeup_carta_lacrada' } ],
-        exits: { estacao: { x: 3120, label: 'Ir para a estação', to: 'estacao', requires: { item: 'carta_lacrada' }, lockedText: 'Antes, quero saber o que caiu daquela carruagem.' } },
+        exits: {
+            pub: { x: 2450, label: 'Entrar no pub', to: 'pub', requires: { flag: 'falou_jornaleiro' }, lockedText: 'Um pub fechando as portas. Antes, quero saber o que o jornaleiro viu.' },
+            seguir: { x: 3120, label: 'Seguir a carruagem', to: 'holborn', requires: { flag: 'informante_ok' }, lockedText: 'Antes, quero saber de quem é aquela carruagem.' }
+        },
         checkpoint: { x: 240 }
+    },
+
+    pub: {
+        name: 'Pub The Iron Lamb · Fleet Street',
+        theme: 'interior', wall: 'parede_casa', floor: 'piso',
+        width: 1900,
+        ambient: 0x5a5a5a,
+        weather: { lightning: false },
+        windows: [ { x: 700, w: 180 } ],
+        intro: 'pub_intro', introFlag: 'viu_pub',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 1840, w: 60 } ],
+        props: [
+            { id: 'porta', texture: 'porta', x: 130, layer: 'back' },
+            { id: 'balcao', texture: 'balcao', x: 1000, layer: 'front', inspect: 'O balconista já virou as cadeiras em cima das mesas. Só um freguês ficou.' },
+            { id: 'barris', texture: 'barris', x: 520, layer: 'back' },
+            { id: 'recorte_quadro', texture: 'foto_parede', x: 1550, y: 420, layer: 'back',
+                inspect: 'Um recorte emoldurado, amarelado: "Os pulmões de Ancoats", por A. Quill, 1894. O homem do canto escrevia sobre fábricas.' },
+            { id: 'lareira', texture: 'lareira', x: 1700, layer: 'back' }
+        ],
+        lights: [ { x: 1700, y: 520, radius: 360, intensity: 1.8 }, { x: 1000, y: 420, radius: 320, intensity: 1.4 }, { x: 700, y: 280, radius: 300, intensity: 0.8, flicker: false } ],
+        npcs: [ { id: 'informante', texture: 'informante', x: 1350, dialogue: 'informante', flipX: true } ],
+        exits: { rua: { x: 130, label: 'Voltar para a rua', to: 'fleet_street', spawn: 'pub' } },
+        checkpoint: { x: 200 }
+    },
+    holborn: {
+        name: 'Holborn · a caminho de Euston',
+        theme: 'street', sky: 'cidade', facade: 'fachada_londres', floor: 'calcada',
+        width: 4300,
+        ambient: 0x585858,
+        weather: { rain: true, fog: true },
+        intro: 'holborn_intro', introFlag: 'viu_holborn',
+        spawns: { inicio: { x: 220 } },
+        walls: [ { x: 0, w: 60 }, { x: 4240, w: 60 } ],
+        // Abaixe atrás de caixotes, barris e bancas, ou entre num vão de porta, quando o cocheiro olhar.
+        props: [
+            { id: 'lampiao1', texture: 'lampiao', x: 600, layer: 'back' },
+            { id: 'barris1', texture: 'barris', x: 1000, layer: 'front', cover: 150 },
+            { id: 'vao1', texture: 'vao_porta', x: 1350, layer: 'back' },
+            { id: 'caixotes1', texture: 'caixotes', x: 1700, layer: 'front', cover: 150 },
+            { id: 'lampiao2', texture: 'lampiao', x: 1900, layer: 'back' },
+            { id: 'banca', texture: 'banca_pao', x: 2050, layer: 'front', cover: 200, inspect: 'Uma banca fechada com lona.' },
+            { id: 'vao2', texture: 'vao_porta', x: 2400, layer: 'back' },
+            { id: 'barris2', texture: 'barris', x: 2750, layer: 'front', cover: 150 },
+            { id: 'lampiao3', texture: 'lampiao', x: 2950, layer: 'back' },
+            { id: 'caixotes2', texture: 'caixotes', x: 3100, layer: 'front', cover: 150 },
+            { id: 'vao3', texture: 'vao_porta', x: 3450, layer: 'back' },
+            { id: 'lampiao4', texture: 'lampiao', x: 3900, layer: 'back' }
+        ],
+        hideSpots: [ { id: 'vao1', x: 1350 }, { id: 'vao2', x: 2400 }, { id: 'vao3', x: 3450 } ],
+        lights: [ { x: 600, y: 260, radius: 340, intensity: 1.6 }, { x: 1900, y: 260, radius: 340, intensity: 1.6 }, { x: 2950, y: 260, radius: 340, intensity: 1.6 }, { x: 3900, y: 260, radius: 340, intensity: 1.6 } ],
+        follow: {
+            texture: 'carruagem', startX: 700, endX: 3900, speed: 120, vision: 650, maxGap: 1000,
+            pattern: [ 4200, 3200, 5000, 2800, 3800 ], warnMs: 1300, lookMs: 2200,
+            doneFlag: 'seguiu_carruagem', doneDialogue: 'seguiu_fim',
+            warnText: 'O cocheiro vai olhar para trás! Esconda-se.',
+            seenText: 'Cocheiro: "Quem vem lá?" Ele me viu. Vou ter que tentar de novo.',
+            lostText: 'A carruagem sumiu na neblina... Vou tentar de novo.'
+        },
+        pickups: [ { id: 'carta', item: 'carta_lacrada', x: 3700, label: 'Pegar o envelope', texture: 'envelope', y: 652, if: { flag: 'seguiu_carruagem' }, closeup: 'closeup_carta_lacrada' } ],
+        exits: { estacao: { x: 4180, label: 'Ir para a estação', to: 'estacao', requires: { item: 'carta_lacrada' }, lockedText: 'Primeiro, a carruagem. E o que ela deixar cair.' } },
+        checkpoint: { x: 220 }
     },
 
     // ------------------------------------------------------------ Cena 3: estação

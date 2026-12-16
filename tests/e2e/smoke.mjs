@@ -119,19 +119,63 @@ async function playChapter (page) {
     // Cena 2: Fleet Street
     await waitLevel(page, 'fleet_street');
     check('Cena 2: objetivo fala do jornaleiro', (await ex(page, () => window.__game.scene.getScene('UI').objective.text)).toLowerCase().includes('jornaleiro'));
-    await teleport(page, 1880); await sleep(200);
-    check('Cena 2: envelope só aparece depois do jornaleiro', !(await ex(page, () => window.__game.scene.getScene('Exploration').interactions.current?.label === 'Pegar o envelope')));
+    await teleport(page, 2450); await interact(page);
+    check('Cena 2: pub fechado antes do jornaleiro', (await toast(page)).includes('jornaleiro'), await toast(page));
     await teleport(page, 1060); await interact(page);
     await finishDialogue(page);
     check('Cena 2: jornaleiro dá o recorte', await has(page, 'recorte'));
     await teleport(page, 3120); await interact(page);
-    check('Cena 2: sem a carta não vai à estação', (await toast(page)).includes('carruagem'), await toast(page));
-    await teleport(page, 1880); await interact(page);
+    check('Cena 2: sem o informante não segue a carruagem', (await toast(page)).includes('carruagem'), await toast(page));
+
+    // Pub: uma pergunta errada fecha a conversa; as certas dão a pista
+    await teleport(page, 2450); await interact(page);
+    await waitLevel(page, 'pub');
+    await shot(page, '11a-pub');
+    await teleport(page, 1350); await interact(page);
+    await finishDialogue(page, [ 1 ]);
+    check('Cena 2: pergunta errada fecha a conversa', !(await flag(page, 'informante_ok')));
+    await interact(page);
+    await finishDialogue(page, [ 0, 1, 1 ]);
+    check('Cena 2: informante conta do secretário dos D\'Artois', await flag(page, 'informante_ok'));
+    await teleport(page, 130); await interact(page);
+    await waitLevel(page, 'fleet_street');
+    const outPub = await ex(page, () => window.__game.scene.getScene('Exploration').player.x);
+    check('Cena 2: sai do pub pela porta do pub', Math.abs(outPub - 2450) < 5, 'x=' + outPub.toFixed(0));
+    check('Cena 2: a carruagem parada já saiu', !(await ex(page, () => Boolean(window.__game.scene.getScene('Exploration').propImages.carruagem))));
+    await teleport(page, 3120); await interact(page);
+
+    // Holborn: seguir a carruagem
+    await waitLevel(page, 'holborn');
+    await teleport(page, 420); await sleep(400);
+    check('Holborn: a carruagem começa a andar', await ex(page, () => window.__game.scene.getScene('Exploration').follow.running));
+    await shot(page, '11b-seguindo');
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'look', t: 5000, i: 0 }; s.player.body.reset(s.follow.car.x - 300, 660); });
+    await waitFor(page, () => window.__game.scene.getScene('UI').toast.text.includes('me viu'), null, 8000);
+    check('Holborn: à vista quando o cocheiro olha, ela é vista', true);
+    await waitFor(page, () => !window.__game.scene.getScene('Exploration').busy, null, 8000);
+    check('Holborn: volta ao começo', await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return Math.abs(s.player.x - 220) < 5 && !s.follow.running; }));
+    await teleport(page, 420);
+    await waitFor(page, () => window.__game.scene.getScene('Exploration').follow.running, null, 8000).catch(() => {});
+    const st2 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { run: s.follow.running, lock: s.inputState.locked, busy: s.busy, x: s.player.x }; });
+    check('Holborn: recomeça a seguir', st2.run, JSON.stringify(st2));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.player.body.reset(1000, 660); s.follow.car.x = 1500; });
+    await sleep(150);
+    await page.keyboard.press('KeyC'); await sleep(300);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'look', t: 1500, i: 0 }; });
+    await sleep(1000);
+    const cov = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, susp: s.suspicion, busy: s.busy }; });
+    check('Holborn: agachada atrás dos barris, o cocheiro não vê', cov.h && cov.susp === 0 && !cov.busy, JSON.stringify(cov));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'drive', t: 60000, i: 0 }; s.follow.car.x = 3890; s.player.body.reset(3500, 660); });
+    await waitFor(page, () => window.__game.registry.get('session').state.flags.seguiu_carruagem === true, null, 8000);
+    await sleep(900); await finishDialogue(page);
+    check('Holborn: a carruagem chega e para', true);
+    await teleport(page, 3700); await interact(page);
     await waitOverlay(page, 'closeup');
     await shot(page, '11-closeup-carta');
     check('Cena 2: pegar a carta mostra o close-up', await has(page, 'carta_lacrada'));
     await closeOverlay(page);
-    await teleport(page, 3120); await interact(page);
+    await teleport(page, 4180); await interact(page);
 
     // Cena 3: estação e viagem
     await waitLevel(page, 'estacao');
@@ -470,6 +514,8 @@ async function playChapter (page) {
     await waitLevel(page, 'redacao');
     const up = await ex(page, () => window.__game.scene.getScene('Exploration').player.x);
     check('Volta do porão pela porta certa', Math.abs(up - 1580) < 5, 'x=' + up.toFixed(0));
+    const r2 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { on: s.bossRound2, speed: s.boss.speed, wait: s.boss.waitMs, seen: window.__game.registry.get('session').state.flags.viu_ronda2 }; });
+    check('Segunda ronda: o chefe fica mais rápido depois do porão', r2.on && r2.speed > 70 && r2.wait < 2200 && r2.seen === true, JSON.stringify(r2));
 
     // Anne distrai o chefe
     await teleport(page, 1250);

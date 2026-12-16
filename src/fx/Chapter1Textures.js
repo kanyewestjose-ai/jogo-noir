@@ -14,6 +14,7 @@ const PEOPLE = {
     jornaleiro: { kind: 'man', coat: '#555555', hair: '#202020', hat: 'cap', hatColor: '#2a2a2a' },
     passante: { kind: 'man', coat: '#181818', hair: '#2a2a2a', hat: 'bowler' },
     operario: { kind: 'man', coat: '#3c3c3c', hair: '#202020', hat: 'cap', hatColor: '#1c1c1c', mustache: true },
+    informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
     tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
 };
@@ -192,6 +193,25 @@ function props (scene) {
         ctx.fillStyle = grey(12); ctx.fillRect(12, 40, w - 24, h - 40);
         ctx.fillStyle = grey(190); ctx.fillRect(26, 56, w - 52, 70);
         ctx.fillStyle = grey(200); ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center'; ctx.fillText('JORNAL', w / 2, 28);
+    });
+    canvas(scene, 'porta_pub', 160, 320, (ctx, w, h) => {
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(34); ctx.fillRect(14, 70, w - 28, h - 70);
+        ctx.fillStyle = grey(150, 0.7); ctx.fillRect(30, 90, w - 60, 80);   // vidro iluminado
+        ctx.fillStyle = grey(60); ctx.fillRect(w / 2 - 2, 90, 4, 80);
+        ctx.fillStyle = grey(210); ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('THE IRON LAMB', w / 2, 40);
+        ctx.fillStyle = grey(200); ctx.beginPath(); ctx.arc(w - 34, h - 110, 5, 0, Math.PI * 2); ctx.fill();
+    });
+    canvas(scene, 'vao_porta', 150, 320, (ctx, w, h) => {
+        ctx.fillStyle = grey(26); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(6); ctx.fillRect(18, 30, w - 36, h - 30);   // vão escuro para se esconder
+        ctx.fillStyle = grey(40); ctx.fillRect(0, h - 14, w, 14);       // degrau
+    });
+    canvas(scene, 'balcao', 520, 200, (ctx, w, h) => {
+        ctx.fillStyle = grey(22); ctx.fillRect(0, 30, w, h - 30);
+        ctx.fillStyle = grey(52); ctx.fillRect(0, 20, w, 18);
+        ctx.fillStyle = grey(14); for (let x = 30; x < w; x += 90) { ctx.fillRect(x, 50, 8, h - 60); }
+        ctx.fillStyle = grey(170, 0.8); ctx.fillRect(80, 0, 16, 22); ctx.fillRect(300, 4, 14, 18); // copos
     });
     canvas(scene, 'carruagem', 320, 270, (ctx) => {
         ctx.fillStyle = grey(0, 0.5); ctx.fillRect(10, 262, 300, 8);

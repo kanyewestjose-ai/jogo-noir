@@ -60,15 +60,29 @@
                 }
             },
             {
+                "id": "informante",
+                "text": "Descubra no pub de quem é a carruagem",
+                "done": {
+                    "flag": "informante_ok"
+                }
+            },
+            {
+                "id": "seguir",
+                "text": "Siga a carruagem sem o cocheiro ver",
+                "done": {
+                    "flag": "seguiu_carruagem"
+                }
+            },
+            {
                 "id": "carta",
-                "text": "Procure o que caiu da carruagem",
+                "text": "Pegue o envelope que caiu da carruagem",
                 "done": {
                     "item": "carta_lacrada"
                 }
             },
             {
                 "id": "estacao",
-                "text": "Vá até a estação de trem, no fim da rua",
+                "text": "Vá até a estação de Euston",
                 "done": {
                     "flag": "chegou_estacao"
                 }
