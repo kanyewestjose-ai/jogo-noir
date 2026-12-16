@@ -127,7 +127,7 @@ export class UIScene extends Phaser.Scene {
         if (!on) { return; }
         const p = Phaser.Math.Clamp(c.gap / c.max, 0, 1);
         this.chaseBar.width = 412 * p;
-        this.chaseLabel.setText(p > 0.75 ? 'Ele está escapando!' : 'O ladrãozinho');
+        this.chaseLabel.setText(p > 0.75 ? (c.farText ?? 'Ele está escapando!') : (c.label ?? 'O ladrãozinho'));
     }
 
     updateStealth ({ suspicion, hidden, sees }) {

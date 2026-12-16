@@ -14,7 +14,15 @@ const PEOPLE = {
     jornaleiro: { kind: 'man', coat: '#555555', hair: '#202020', hat: 'cap', hatColor: '#2a2a2a' },
     passante: { kind: 'man', coat: '#181818', hair: '#2a2a2a', hat: 'bowler' },
     operario: { kind: 'man', coat: '#3c3c3c', hair: '#202020', hat: 'cap', hatColor: '#1c1c1c', mustache: true },
+    vizinha: { kind: 'woman', blouse: '#5a5a5a', skirt: '#1e1e1e', hair: '#b0b0b0', bun: true, apron: true },
+    vizinho: { kind: 'man', coat: '#4a4a4a', hair: '#c0c0c0', hat: 'cap', hatColor: '#2e2e2e' },
+    florista: { kind: 'woman', blouse: '#7a7a7a', skirt: '#2a2a2a', hair: '#3a3a3a', bun: true, apron: true, hat: 'lady', hatColor: '#444444' },
+    fiscal: { kind: 'man', coat: '#141414', hair: '#2a2a2a', hat: 'cap', hatColor: '#0c0c0c', mustache: true },
+    informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
     tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
+    guarda: { kind: 'man', coat: '#101010', hair: '#3a3a3a', hat: 'bowler', hatColor: '#0a0a0a', mustache: true },
+    cozinheira: { kind: 'woman', blouse: '#8a8a8a', skirt: '#2c2c2c', hair: '#6a6a6a', bun: true, apron: true },
+    vigia: { kind: 'man', coat: '#202020', hair: '#5a5a5a', hat: 'bowler', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
 };
 
@@ -121,7 +129,36 @@ function backdrops (scene) {
         ctx.fillStyle = grey(10); ctx.fillRect(0, h - 20, w, 20);
     });
 
+    // Telhados ao longe: o alto da fachada fica aberto para o céu de fumaça
+    canvas(scene, 'telhados_fundo', 512, 640, (ctx, w, h) => {
+        const r = rng(53);
+        let x = -20;
+        while (x < w) {
+            const bw = 90 + Math.floor(r() * 90); const top = 260 + Math.floor(r() * 120);
+            ctx.fillStyle = grey(20 + Math.floor(r() * 12));
+            ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x, top + 40); ctx.lineTo(x + bw / 2, top); ctx.lineTo(x + bw, top + 40); ctx.lineTo(x + bw, h); ctx.fill();
+            if (r() < 0.7) { ctx.fillRect(x + bw * 0.6, top - 50, 22, 70); ctx.fillStyle = grey(110, 0.12); ellipse(ctx, x + bw * 0.6 + 11, top - 80, 30, 18, grey(120, 0.12)); }
+            if (r() < 0.4) { ctx.fillStyle = grey(200, 0.5); ctx.fillRect(x + 20, top + 70, 12, 16); }
+            x += bw - 10;
+        }
+        ctx.fillStyle = grey(14); ctx.fillRect(0, h - 40, w, 40);
+    });
+    canvas(scene, 'telhas', 256, 80, (ctx, w, h) => {
+        const r = rng(54);
+        ctx.fillStyle = grey(30); ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 16) { for (let x = (y / 16) % 2 ? 0 : 16; x < w; x += 32) { ctx.fillStyle = grey(26 + Math.floor(r() * 20)); ctx.beginPath(); ctx.arc(x + 16, y + 16, 15, Math.PI, 0); ctx.fill(); } }
+        ctx.fillStyle = grey(14); ctx.fillRect(0, 0, w, 4);
+    });
+
     // Paredes internas
+    canvas(scene, 'parede_vagao', 256, 640, (ctx, w, h) => {
+        ctx.fillStyle = grey(40); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(28); for (let x = 0; x < w; x += 32) { ctx.fillRect(x, 0, 3, h); }   // tábuas
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 0, w, 60);                                    // teto curvo
+        ctx.fillStyle = grey(70); ctx.fillRect(0, 200, w, 8);                                   // bagageiro
+        ctx.fillStyle = grey(24); ctx.fillRect(0, 470, w, h - 470);
+        ctx.fillStyle = grey(14); ctx.fillRect(0, h - 18, w, 18);
+    });
     canvas(scene, 'parede_estacao', 256, 640, (ctx, w, h) => {
         ctx.fillStyle = grey(48); ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = grey(20); ctx.lineWidth = 10; // arco de ferro
@@ -193,6 +230,42 @@ function props (scene) {
         ctx.fillStyle = grey(190); ctx.fillRect(26, 56, w - 52, 70);
         ctx.fillStyle = grey(200); ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center'; ctx.fillText('JORNAL', w / 2, 28);
     });
+    canvas(scene, 'porta_pub', 160, 320, (ctx, w, h) => {
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(34); ctx.fillRect(14, 70, w - 28, h - 70);
+        ctx.fillStyle = grey(150, 0.7); ctx.fillRect(30, 90, w - 60, 80);   // vidro iluminado
+        ctx.fillStyle = grey(60); ctx.fillRect(w / 2 - 2, 90, 4, 80);
+        ctx.fillStyle = grey(210); ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('THE IRON LAMB', w / 2, 40);
+        ctx.fillStyle = grey(200); ctx.beginPath(); ctx.arc(w - 34, h - 110, 5, 0, Math.PI * 2); ctx.fill();
+    });
+    canvas(scene, 'vao_porta', 150, 320, (ctx, w, h) => {
+        ctx.fillStyle = grey(26); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = grey(6); ctx.fillRect(18, 30, w - 36, h - 30);   // vão escuro para se esconder
+        ctx.fillStyle = grey(40); ctx.fillRect(0, h - 14, w, 14);       // degrau
+    });
+    canvas(scene, 'bau', 200, 130, (ctx, w, h) => {
+        ctx.fillStyle = grey(34); ctx.fillRect(0, 30, w, h - 30);
+        ctx.fillStyle = grey(46); ctx.beginPath(); ctx.moveTo(0, 34); ctx.quadraticCurveTo(w / 2, -6, w, 34); ctx.fill();
+        ctx.fillStyle = grey(18); ctx.fillRect(0, 50, w, 8); ctx.fillRect(30, 30, 10, h - 30); ctx.fillRect(w - 40, 30, 10, h - 30);
+        ctx.fillStyle = grey(150); ctx.fillRect(w / 2 - 12, 56, 24, 30); ctx.fillStyle = grey(20); ctx.fillRect(w / 2 - 3, 66, 6, 12);
+    });
+    canvas(scene, 'violetas', 40, 30, (ctx) => {
+        ctx.fillStyle = grey(60); ctx.fillRect(17, 14, 6, 16);
+        for (const [ x, y ] of [ [ 12, 10 ], [ 20, 6 ], [ 28, 10 ], [ 16, 16 ], [ 25, 15 ] ]) { ellipse(ctx, x, y, 6, 6, grey(110)); ellipse(ctx, x, y, 2, 2, grey(220)); }
+    });
+    canvas(scene, 'banco_vagao', 300, 170, (ctx, w, h) => {
+        ctx.fillStyle = grey(30); ctx.fillRect(0, 0, w, 110);          // encosto alto de madeira
+        ctx.fillStyle = grey(20); for (let x = 10; x < w; x += 40) { ctx.fillRect(x, 6, 4, 100); }
+        ctx.fillStyle = grey(44); ctx.fillRect(0, 100, w, 22);
+        ctx.fillStyle = grey(16); ctx.fillRect(12, 122, 12, h - 122); ctx.fillRect(w - 24, 122, 12, h - 122);
+        ellipse(ctx, 80, -6, 22, 26, grey(24)); ellipse(ctx, 210, -2, 20, 24, grey(30)); // cabeças dormindo
+    });
+    canvas(scene, 'balcao', 520, 200, (ctx, w, h) => {
+        ctx.fillStyle = grey(22); ctx.fillRect(0, 30, w, h - 30);
+        ctx.fillStyle = grey(52); ctx.fillRect(0, 20, w, 18);
+        ctx.fillStyle = grey(14); for (let x = 30; x < w; x += 90) { ctx.fillRect(x, 50, 8, h - 60); }
+        ctx.fillStyle = grey(170, 0.8); ctx.fillRect(80, 0, 16, 22); ctx.fillRect(300, 4, 14, 18); // copos
+    });
     canvas(scene, 'carruagem', 320, 270, (ctx) => {
         ctx.fillStyle = grey(0, 0.5); ctx.fillRect(10, 262, 300, 8);
         ctx.fillStyle = grey(12); ctx.fillRect(70, 50, 190, 150); ctx.fillRect(60, 40, 210, 14);
@@ -232,6 +305,33 @@ function props (scene) {
         ctx.fillStyle = grey(14); ctx.fillRect(8, 30, 8, 90); ctx.fillRect(w - 16, 30, 8, 90);
     });
     // Varal entre dois postes; no beco fica na altura da cabeça (agache para passar)
+    // Telhados: chaminé de tijolo e claraboia (se pulam na perseguição)
+    canvas(scene, 'chamine', 150, 170, (ctx, w, h) => {
+        const r = rng(52);
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(44); ctx.fillRect(20, 30, 110, h - 36);
+        for (let y = 34; y < h - 8; y += 12) { for (let x = 20 + ((y / 12) % 2 ? 0 : 10); x < 128; x += 22) { ctx.fillStyle = grey(36 + Math.floor(r() * 14)); ctx.fillRect(x, y, 20, 10); } }
+        ctx.fillStyle = grey(26); ctx.fillRect(12, 20, 126, 16);
+        ctx.fillStyle = grey(18); ctx.fillRect(40, 0, 26, 22); ctx.fillRect(84, 4, 26, 18);
+    });
+    canvas(scene, 'claraboia', 190, 120, (ctx, w, h) => {
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(22); ctx.beginPath(); ctx.moveTo(10, h - 8); ctx.lineTo(40, 20); ctx.lineTo(w - 40, 20); ctx.lineTo(w - 10, h - 8); ctx.fill();
+        ctx.fillStyle = grey(190, 0.35); ctx.beginPath(); ctx.moveTo(26, h - 14); ctx.lineTo(48, 28); ctx.lineTo(w - 48, 28); ctx.lineTo(w - 26, h - 14); ctx.fill();
+        ctx.strokeStyle = grey(16); ctx.lineWidth = 4; for (let x = 60; x < w - 40; x += 34) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, h - 12); ctx.stroke(); }
+    });
+    // Sebe aparada do jardim (esconde quem passa agachada)
+    canvas(scene, 'sebe', 230, 150, (ctx, w, h) => {
+        const r = rng(55);
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(22); ctx.fillRect(6, 24, w - 12, h - 30);
+        for (let i = 0; i < 160; i++) { ctx.fillStyle = grey(28 + Math.floor(r() * 30)); ellipse(ctx, 10 + r() * (w - 20), 24 + r() * (h - 40), 6 + r() * 6, 4 + r() * 4, grey(30 + Math.floor(r() * 30))); }
+        ctx.fillStyle = grey(190, 0.25); ctx.fillRect(10, 22, w - 20, 4); // luz da lua no topo
+    });
+    canvas(scene, 'touca', 60, 40, (ctx, w, h) => {
+        ellipse(ctx, w / 2, h / 2 + 4, 26, 14, grey(225));
+        ctx.strokeStyle = grey(150); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 20, Math.PI, 0); ctx.stroke();
+    });
     canvas(scene, 'varal', 300, 420, (ctx, w) => {
         ctx.fillStyle = grey(14); ctx.fillRect(10, 0, 8, 420); ctx.fillRect(w - 18, 0, 8, 420);
         ctx.strokeStyle = grey(30); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, 150); ctx.quadraticCurveTo(w / 2, 175, w - 14, 150); ctx.stroke();
@@ -417,6 +517,34 @@ function closeups (scene) {
         ];
         lines.forEach((l, i) => ctx.fillText(l, 90, 210 + i * 28));
         ctx.fillStyle = grey(80); for (let y = 340; y < h - 30; y += 18) { ctx.fillRect(90, y, w - 180 - (y % 3) * 40, 3); }
+    });
+    paper('closeup_cartas_pais', (ctx, w, h) => {
+        ctx.save(); ctx.translate(200, 230); ctx.rotate(-0.08);
+        ctx.fillStyle = grey(225); ctx.fillRect(-170, -170, 340, 330);
+        ctx.fillStyle = grey(30); ctx.font = 'italic 17px Georgia'; ctx.textAlign = 'left';
+        [ 'Salford, 2 de outubro de 1893', '', "Aos senhores D'Artois,", 'Os vapores da sala de alúmen', 'queimam o peito dos homens.', 'Pedimos ventilação, por Deus.', '', '        Henri Rousseau' ].forEach((l, i) => ctx.fillText(l, -150, -130 + i * 30));
+        ctx.restore();
+        ctx.save(); ctx.translate(520, 200); ctx.rotate(0.1);
+        ctx.fillStyle = grey(200); ctx.fillRect(-120, -110, 240, 150);
+        ctx.fillStyle = grey(40); ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('DEVOLVIDA AO REMETENTE', 0, -70);
+        ctx.font = '14px Georgia'; ctx.fillText('(não aberta)', 0, -46);
+        ctx.fillStyle = grey(70); ctx.fillRect(-90, -20, 180, 3); ctx.fillRect(-90, 0, 140, 3);
+        ctx.restore();
+        ctx.fillStyle = grey(60); ctx.font = 'italic 16px Georgia'; ctx.textAlign = 'center'; ctx.fillText('Bilhete do médico: "pulmões queimados por vapores"', 520, 360);
+    });
+    paper('closeup_registro', (ctx, w, h) => {
+        ctx.fillStyle = grey(25); ctx.textAlign = 'center'; ctx.font = 'bold 24px Georgia'; ctx.fillText('LIVRO DE REGISTROS · SALA DE ALÚMEN', w / 2, 52);
+        ctx.fillRect(50, 66, w - 100, 2); ctx.fillRect(170, 66, 2, h - 100);
+        ctx.font = '17px Georgia'; ctx.textAlign = 'left';
+        const rows = [
+            [ 'Out. 1893', 'Carta de H. Rousseau (vapores). Devolver sem abrir.' ],
+            [ 'Nov. 1893', 'Turnos dobrados. Ventilação adiada.' ],
+            [ 'Jan. 1894', 'H. Rousseau dispensado: doença do peito.' ],
+            [ 'Mar. 1894', 'Dois operários mortos. Sem inquérito.' ],
+            [ 'Jun. 1894', 'M. Rousseau: falecida.' ]
+        ];
+        rows.forEach(([ d, t ], i) => { ctx.fillText(d, 60, 110 + i * 52); ctx.fillText(t, 186, 110 + i * 52); });
+        ctx.font = 'italic 22px Georgia'; ctx.textAlign = 'right'; ctx.fillText("— D'A.", w - 60, h - 40);
     });
     paper('closeup_artigo', (ctx, w, h) => {
         ctx.fillStyle = grey(25); ctx.font = 'bold 24px Georgia'; ctx.textAlign = 'center'; ctx.fillText('(artigo sem assinatura)', w / 2, 60);

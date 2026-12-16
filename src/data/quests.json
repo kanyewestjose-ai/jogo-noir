@@ -60,15 +60,29 @@
                 }
             },
             {
+                "id": "informante",
+                "text": "Descubra no pub de quem é a carruagem",
+                "done": {
+                    "flag": "informante_ok"
+                }
+            },
+            {
+                "id": "seguir",
+                "text": "Siga a carruagem sem o cocheiro ver",
+                "done": {
+                    "flag": "seguiu_carruagem"
+                }
+            },
+            {
                 "id": "carta",
-                "text": "Procure o que caiu da carruagem",
+                "text": "Pegue o envelope que caiu da carruagem",
                 "done": {
                     "item": "carta_lacrada"
                 }
             },
             {
                 "id": "estacao",
-                "text": "Vá até a estação de trem, no fim da rua",
+                "text": "Vá até a estação de Euston",
                 "done": {
                     "flag": "chegou_estacao"
                 }
@@ -78,6 +92,13 @@
     "cena3": {
         "title": "Capítulo 1 · A estação",
         "objectives": [
+            {
+                "id": "florista",
+                "text": "Junte o dinheiro do bilhete: ajude a florista",
+                "done": {
+                    "flag": "ajudou_florista"
+                }
+            },
             {
                 "id": "bilhete",
                 "text": "Compre um bilhete para Manchester",
@@ -91,12 +112,33 @@
                 "done": {
                     "flag": "embarcou"
                 }
+            },
+            {
+                "id": "doyle",
+                "text": "Chegue ao fundo do vagão sem o fiscal ver o envelope",
+                "done": {
+                    "flag": "falou_doyle"
+                }
+            },
+            {
+                "id": "dormir",
+                "text": "Durma até Manchester",
+                "done": {
+                    "flag": "dormiu_trem"
+                }
             }
         ]
     },
     "cena4": {
         "title": "Capítulo 1 · Salford",
         "objectives": [
+            {
+                "id": "kelly",
+                "text": "Pergunte à senhora Kelly, na rua, sobre o pai",
+                "done": {
+                    "flag": "falou_kelly"
+                }
+            },
             {
                 "id": "casa",
                 "text": "Volte para casa, no fim da rua",
@@ -116,6 +158,13 @@
                 "text": "Pegue a fotografia dos pais",
                 "done": {
                     "item": "fotografia_pais"
+                }
+            },
+            {
+                "id": "bau",
+                "text": "Abra o baú dos pais com o grampo",
+                "done": {
+                    "flag": "bau_aberto"
                 }
             },
             {
@@ -145,6 +194,27 @@
                 }
             },
             {
+                "id": "operario",
+                "text": "Pergunte ao operário o que ele lembra",
+                "done": {
+                    "flag": "falou_operario"
+                }
+            },
+            {
+                "id": "patio",
+                "text": "Atravesse o pátio sem o vigia ver",
+                "done": {
+                    "flag": "viu_escritorio"
+                }
+            },
+            {
+                "id": "registro",
+                "text": "Compare o livro de registros com o que você já sabe",
+                "done": {
+                    "flag": "leu_registro"
+                }
+            },
+            {
                 "id": "caderno",
                 "text": "Pegue o ladrãozinho e recupere o caderno",
                 "done": {
@@ -164,10 +234,24 @@
         "title": "Capítulo 1 · Victoria Park",
         "objectives": [
             {
-                "id": "entrar",
-                "text": "Convença o mordomo a deixar você entrar",
+                "id": "portao",
+                "text": "Tente entrar pelo portão da mansão",
                 "done": {
-                    "flag": "entrou_mansao"
+                    "flag": "mordomo_recusou"
+                }
+            },
+            {
+                "id": "jardim",
+                "text": "Atravesse o jardim sem o guarda ver",
+                "done": {
+                    "flag": "entrou_cozinha"
+                }
+            },
+            {
+                "id": "cozinha",
+                "text": "Ganhe um motivo para subir: fale com a cozinheira",
+                "done": {
+                    "flag": "pegou_bandeja"
                 }
             },
             {
@@ -201,6 +285,13 @@
             {
                 "id": "beatrice",
                 "text": "Fale com a moça de chapéu",
+                "done": {
+                    "flag": "falou_beatrice"
+                }
+            },
+            {
+                "id": "sair",
+                "text": "Saia pela porta da frente sem o mordomo ver",
                 "done": {
                     "flag": "cap1_fim"
                 }

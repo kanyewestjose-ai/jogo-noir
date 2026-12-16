@@ -4,6 +4,7 @@ import { createNewState } from '../../src/core/GameState.js';
 import { Inventory } from '../../src/core/Inventory.js';
 import { SaveSystem, MemoryStorage } from '../../src/core/SaveSystem.js';
 import { GameSession } from '../../src/core/GameSession.js';
+import { startCoachman, stepCoachman, coachmanSees } from '../../src/core/Follow.js';
 import { bossSees, stepSuspicion, isHidden } from '../../src/core/Stealth.js';
 import { LEVELS } from '../../src/data/levels.js';
 
@@ -21,6 +22,13 @@ export function registerLogicTests (data) {
             expect(checkCondition({ all: [ { flag: 'a' }, { item: 'x' } ] }, s)).toBe(false);
             expect(checkCondition({ any: [ { flag: 'z' }, { item: 'caderno' } ] }, s)).toBe(true);
             expect(checkCondition(undefined, s)).toBe(true);
+        });
+        it('flag com mínimo conta pontos (confiança)', () => {
+            const s = createNewState();
+            expect(checkCondition({ flag: 'confianca', min: 2 }, s)).toBe(false);
+            s.flags.confianca = 2;
+            expect(checkCondition({ flag: 'confianca', min: 2 }, s)).toBe(true);
+            expect(checkCondition({ flag: 'confianca', min: 3 }, s)).toBe(false);
         });
         it('condição desconhecida lança erro', () => {
             expect(() => checkCondition({ banana: 1 }, createNewState())).toThrow();
@@ -153,6 +161,26 @@ export function registerLogicTests (data) {
         });
     });
 
+    describe('Seguir a carruagem', () => {
+        it('o cocheiro alterna dirigir, avisar e olhar, em ciclo', () => {
+            const cfg = { pattern: [ 1000, 500 ], warnMs: 200, lookMs: 300 };
+            let st = startCoachman(cfg);
+            st = stepCoachman(st, 999, cfg); expect(st.phase).toBe('drive');
+            st = stepCoachman(st, 2, cfg); expect(st.phase).toBe('warn');
+            st = stepCoachman(st, 200, cfg); expect(st.phase).toBe('look');
+            st = stepCoachman(st, 300, cfg); expect(st.phase).toBe('drive');
+            st = stepCoachman(st, 501, cfg); expect(st.phase).toBe('warn');
+        });
+        it('só vê quem está atrás, à vista, quando ele olha; colado sempre vê', () => {
+            const base = { carX: 1000, vision: 500 };
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'drive', hidden: false })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'look', hidden: false })).toBe(true);
+            expect(coachmanSees({ ...base, playerX: 700, phase: 'look', hidden: true })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 300, phase: 'look', hidden: false })).toBe(false);
+            expect(coachmanSees({ ...base, playerX: 960, phase: 'drive', hidden: true })).toBe(true);
+        });
+    });
+
     describe('Capítulo 1 (dados)', () => {
         it('cenários apontam para diálogos, itens, missões e cenários que existem', () => {
             const missing = [];
@@ -160,6 +188,7 @@ export function registerLogicTests (data) {
             const item = (id, where) => { if (id && !data.items[id]) { missing.push(`item ${id} (${where})`); } };
             for (const [ lid, L ] of Object.entries(LEVELS)) {
                 dlg(L.intro, lid);
+                if (L.boss?.round2) { dlg(L.boss.round2.dialogue, lid); }
                 if (L.quest && !data.quests[L.quest]) { missing.push(`missão ${L.quest} (${lid})`); }
                 for (const n of L.npcs || []) { dlg(n.dialogue, lid); }
                 for (const p of L.pickups || []) { item(p.item, lid); }
@@ -186,20 +215,61 @@ export function registerLogicTests (data) {
             expect(LEVELS.redacao.writeDesk.facts.filter(f => f.true).length).toBe(3);
             s.giveItem('artigo'); s.setFlag('cena1_concluida');
             expect(s.quests.status('cena1')).toBe('done');
-            s.quests.start('cena2'); talk('jornaleiro'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
+            s.quests.start('cena2'); talk('jornaleiro');
+            // Informante: a resposta certa em cada rodada (1, 1, 1); uma errada fecha a conversa.
+            const rr = s.createDialogue('informante'); let vv = rr.start(); const picks = [ 0, 1, 1 ]; let g2 = 0;
+            while (vv && g2++ < 30) { vv = vv.choices.length ? rr.choose(picks.shift()) : rr.next(); }
+            expect(s.state.flags.informante_ok).toBe(true);
+            s.setFlag('seguiu_carruagem'); s.giveItem('carta_lacrada'); s.setFlag('chegou_estacao');
             expect(s.quests.status('cena2')).toBe('done');
-            s.quests.start('cena3'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
+            s.quests.start('cena3');
+            talk('florista'); expect(s.state.flags.pediu_flores).toBe(true);
+            for (const f of [ 'violeta1', 'violeta2', 'violeta3' ]) { s.giveItem('violetas'); s.setFlag(f); }
+            talk('florista');
+            expect(s.inventory.has('xelins')).toBe(true);
+            expect(s.inventory.has('violetas')).toBe(false);
+            expect(checkCondition(LEVELS.estacao.props.find(p => p.id === 'bilheteria').use.requires, s.state)).toBe(true);
+            s.inventory.remove('xelins'); s.giveItem('bilhete_trem'); s.setFlag('embarcou');
+            talk('doyle'); s.setFlag('dormiu_trem');
             expect(s.quests.status('cena3')).toBe('done');
-            s.quests.start('cena4'); s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
+            s.quests.start('cena4'); talk('kelly'); expect(s.state.flags.falou_kelly).toBe(true);
+            s.setFlag('chegou_casa'); talk('aleksander'); s.giveItem('fotografia_pais');
+            expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'bau').use.requires, s.state)).toBe(true);
+            s.giveItem('cartas_pais'); s.setFlag('bau_aberto');
             expect(checkCondition(LEVELS.salford_casa.props.find(p => p.id === 'quadro_pistas').use.requires, s.state)).toBe(true);
             s.setFlag('pistas_ligadas'); s.setFlag('chegou_ancoats');
             expect(s.quests.status('cena4')).toBe('done');
-            s.quests.start('cena5'); s.setFlag('viu_fabrica'); s.inventory.remove('caderno'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
+            s.quests.start('cena5'); s.setFlag('viu_fabrica'); talk('operario');
+            expect(checkCondition(LEVELS.ancoats_rua.exits.patio.requires, s.state)).toBe(true);
+            s.setFlag('viu_escritorio');
+            const reg = LEVELS.fabrica_escritorio.props.find(p => p.id === 'livro_registro').use;
+            expect(reg.puzzleData.facts.filter(f => f.true).length).toBe(3);
+            s.setFlag('leu_registro'); talk('registro_fim');
+            expect(checkCondition(LEVELS.ancoats_rua.exits.patio.if, s.state)).toBe(false);
+            s.inventory.remove('caderno'); s.setFlag('subiu_telhado'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
             expect(s.inventory.has('lenco_brasao')).toBe(true);
             expect(s.quests.status('cena5')).toBe('done');
-            s.quests.start('cena6'); talk('mordomo');
-            expect(s.state.flags.entrou_mansao).toBe(true);
-            s.giveItem('documento_dartois'); s.setFlag('carta_montada'); s.setFlag('viu_quadro'); talk('edmund'); talk('beatrice');
+            s.quests.start('cena6');
+            // Mordomo: "só entrego ao patrão" (escolha 1) -> recusa
+            const rm = s.createDialogue('mordomo'); let vm = rm.start(); let gm = 0;
+            while (vm && gm++ < 20) { vm = vm.choices.length ? rm.choose(1) : rm.next(); }
+            expect(s.state.flags.mordomo_recusou).toBe(true);
+            expect(checkCondition(LEVELS.victoria_portao.exits.jardim.requires, s.state)).toBe(true);
+            s.setFlag('entrou_cozinha');
+            talk('pike'); expect(s.state.flags.falou_pike).toBe(true);
+            talk('pike'); expect(s.state.flags.pike_mandou).toBeFalsy();
+            s.giveItem('touca'); talk('pike'); expect(s.state.flags.pike_mandou).toBe(true);
+            s.giveItem('bandeja_cha'); s.setFlag('pegou_bandeja'); s.setFlag('entrou_mansao'); talk('biblioteca_intro');
+            expect(s.inventory.has('bandeja_cha')).toBe(false);
+            s.giveItem('documento_dartois'); s.setFlag('carta_montada'); s.setFlag('viu_quadro');
+            // Edmund: as três respostas sinceras (1, 1, 0) valem 3 pontos de confiança
+            const re = s.createDialogue('edmund'); let ve = re.start(); let ge = 0; const sinceras = [ 1, 1, 0 ];
+            while (ve && ge++ < 30) { ve = ve.choices.length ? re.choose(sinceras.shift()) : re.next(); }
+            expect(s.state.flags.confianca_edmund).toBe(3);
+            const rb = s.createDialogue('beatrice'); expect(rb.start().id).toBe('b_defende');
+            talk('beatrice'); expect(s.state.flags.falou_beatrice).toBe(true);
+            expect(s.state.flags.cap1_fim).toBeFalsy();
+            talk('saida_fim');
             expect(s.quests.status('cena6')).toBe('done');
             expect(s.state.flags.cap1_completo).toBe(true);
         });

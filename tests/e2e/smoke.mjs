@@ -119,28 +119,97 @@ async function playChapter (page) {
     // Cena 2: Fleet Street
     await waitLevel(page, 'fleet_street');
     check('Cena 2: objetivo fala do jornaleiro', (await ex(page, () => window.__game.scene.getScene('UI').objective.text)).toLowerCase().includes('jornaleiro'));
-    await teleport(page, 1880); await sleep(200);
-    check('Cena 2: envelope só aparece depois do jornaleiro', !(await ex(page, () => window.__game.scene.getScene('Exploration').interactions.current?.label === 'Pegar o envelope')));
+    await teleport(page, 2450); await interact(page);
+    check('Cena 2: pub fechado antes do jornaleiro', (await toast(page)).includes('jornaleiro'), await toast(page));
     await teleport(page, 1060); await interact(page);
     await finishDialogue(page);
     check('Cena 2: jornaleiro dá o recorte', await has(page, 'recorte'));
     await teleport(page, 3120); await interact(page);
-    check('Cena 2: sem a carta não vai à estação', (await toast(page)).includes('carruagem'), await toast(page));
-    await teleport(page, 1880); await interact(page);
+    check('Cena 2: sem o informante não segue a carruagem', (await toast(page)).includes('carruagem'), await toast(page));
+
+    // Pub: uma pergunta errada fecha a conversa; as certas dão a pista
+    await teleport(page, 2450); await interact(page);
+    await waitLevel(page, 'pub');
+    await shot(page, '11a-pub');
+    await teleport(page, 1350); await interact(page);
+    await finishDialogue(page, [ 1 ]);
+    check('Cena 2: pergunta errada fecha a conversa', !(await flag(page, 'informante_ok')));
+    await interact(page);
+    await finishDialogue(page, [ 0, 1, 1 ]);
+    check('Cena 2: informante conta do secretário dos D\'Artois', await flag(page, 'informante_ok'));
+    await teleport(page, 130); await interact(page);
+    await waitLevel(page, 'fleet_street');
+    const outPub = await ex(page, () => window.__game.scene.getScene('Exploration').player.x);
+    check('Cena 2: sai do pub pela porta do pub', Math.abs(outPub - 2450) < 5, 'x=' + outPub.toFixed(0));
+    check('Cena 2: a carruagem parada já saiu', !(await ex(page, () => Boolean(window.__game.scene.getScene('Exploration').propImages.carruagem))));
+    await teleport(page, 3120); await interact(page);
+
+    // Holborn: seguir a carruagem
+    await waitLevel(page, 'holborn');
+    await teleport(page, 420); await sleep(400);
+    check('Holborn: a carruagem começa a andar', await ex(page, () => window.__game.scene.getScene('Exploration').follow.running));
+    await shot(page, '11b-seguindo');
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'look', t: 5000, i: 0 }; s.player.body.reset(s.follow.car.x - 300, 660); });
+    await waitFor(page, () => window.__game.scene.getScene('UI').toast.text.includes('me viu'), null, 8000);
+    check('Holborn: à vista quando o cocheiro olha, ela é vista', true);
+    await waitFor(page, () => !window.__game.scene.getScene('Exploration').busy, null, 8000);
+    check('Holborn: volta ao começo', await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return Math.abs(s.player.x - 220) < 5 && !s.follow.running; }));
+    await teleport(page, 420);
+    await waitFor(page, () => window.__game.scene.getScene('Exploration').follow.running, null, 8000).catch(() => {});
+    const st2 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { run: s.follow.running, lock: s.inputState.locked, busy: s.busy, x: s.player.x }; });
+    check('Holborn: recomeça a seguir', st2.run, JSON.stringify(st2));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.player.body.reset(1000, 660); s.follow.car.x = 1500; });
+    await sleep(150);
+    await page.keyboard.press('KeyC'); await sleep(300);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'look', t: 1500, i: 0 }; });
+    await sleep(1000);
+    const cov = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, susp: s.suspicion, busy: s.busy }; });
+    check('Holborn: agachada atrás dos barris, o cocheiro não vê', cov.h && cov.susp === 0 && !cov.busy, JSON.stringify(cov));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.follow.coach = { phase: 'drive', t: 60000, i: 0 }; s.follow.car.x = 3890; s.player.body.reset(3500, 660); });
+    await waitFor(page, () => window.__game.registry.get('session').state.flags.seguiu_carruagem === true, null, 8000);
+    await sleep(900); await finishDialogue(page);
+    check('Holborn: a carruagem chega e para', true);
+    await teleport(page, 3700); await interact(page);
     await waitOverlay(page, 'closeup');
     await shot(page, '11-closeup-carta');
     check('Cena 2: pegar a carta mostra o close-up', await has(page, 'carta_lacrada'));
     await closeOverlay(page);
-    await teleport(page, 3120); await interact(page);
+    await teleport(page, 4180); await interact(page);
 
     // Cena 3: estação e viagem
     await waitLevel(page, 'estacao');
     await shot(page, '12-estacao');
     await teleport(page, 1900); await interact(page);
     check('Cena 3: sem bilhete não embarca', (await toast(page)).includes('bilhete'), await toast(page));
+    await teleport(page, 620); await interact(page); await sleep(300);
+    check('Cena 3: sem dinheiro, a bilheteria não vende', (await toast(page)).includes('pence'), await toast(page));
+    await teleport(page, 900); await interact(page);
+    await finishDialogue(page);
+    check('Cena 3: a florista pede as violetas', await flag(page, 'pediu_flores'));
+    for (const x of [ 300, 1560, 2250 ]) { await teleport(page, x); await interact(page); await sleep(900); }
+    check('Cena 3: três maços de violeta', await ex(page, () => window.__game.registry.get('session').state.inventory.find(e => e.id === 'violetas')?.qty === 3));
+    await teleport(page, 900); await interact(page);
+    await finishDialogue(page);
+    check('Cena 3: a florista paga dois xelins', (await has(page, 'xelins')) && !(await has(page, 'violetas')));
     await teleport(page, 620); await interact(page); await sleep(900);
-    check('Cena 3: bilheteria vende o bilhete', await has(page, 'bilhete_trem'));
+    check('Cena 3: bilheteria vende o bilhete', (await has(page, 'bilhete_trem')) && !(await has(page, 'xelins')));
     await teleport(page, 1900); await interact(page);
+
+    // Vagão: passar pelo fiscal e falar com o Doyle
+    await waitLevel(page, 'vagao');
+    await shot(page, '12b-vagao');
+    check('Vagão: o fiscal faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'fiscal'));
+    await teleport(page, 2450); await interact(page);
+    check('Vagão: sem falar com o Doyle não dorme', (await toast(page)).includes('senhor do fundo'), await toast(page));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1200; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2200); await interact(page);
+    const mid = await ex(page, () => window.__game.scene.getScene('Exploration').boss.x);
+    await sleep(1500);
+    check('Vagão: durante a conversa o fiscal espera', Math.abs((await ex(page, () => window.__game.scene.getScene('Exploration').boss.x)) - mid) < 1);
+    await finishDialogue(page);
+    check('Vagão: Doyle conta dos carroções da fábrica', await flag(page, 'falou_doyle'));
+    await teleport(page, 2450); await interact(page);
     await waitFor(page, () => window.__game.scene.isActive('Travel'), null, 8000);
     await sleep(2500);
     await shot(page, '13-viagem');
@@ -149,10 +218,25 @@ async function playChapter (page) {
     // Cena 4: Salford
     await waitLevel(page, 'salford_rua');
     await shot(page, '14-salford');
+    await teleport(page, 1650); await interact(page);
+    await finishDialogue(page);
+    check('Cena 4: a senhora Kelly fala do baú', await flag(page, 'falou_kelly'));
+    await teleport(page, 2150); await interact(page);
+    await finishDialogue(page);
+    check('Cena 4: o senhor Booth conversa', await ex(page, () => !window.__game.scene.getScene('UI').dialogue));
     await teleport(page, 2420); await interact(page);
     await waitLevel(page, 'salford_casa');
     await teleport(page, 1520); await interact(page);
-    check('Cena 4: quadro de pistas pede a fotografia', (await toast(page)).includes('fotografia'), await toast(page));
+    check('Cena 4: quadro de pistas pede a fotografia e o baú', (await toast(page)).includes('fotografia'), await toast(page));
+    await teleport(page, 300); await interact(page);
+    await waitOverlay(page, 'fechadura');
+    await shot(page, '14b-bau');
+    check('Cena 4: o baú tem quatro pinos', await ex(page, () => window.__game.scene.getScene('Overlay').debug.pins?.length === 4 || window.__game.scene.getScene('Overlay').data_.pins === 4));
+    await pickLock(page);
+    await waitOverlay(page, 'closeup');
+    check('Cena 4: o baú abre e mostra as cartas', await has(page, 'cartas_pais'));
+    await closeOverlay(page);
+    await finishDialogue(page);
     await teleport(page, 860); await interact(page);
     await shot(page, '15-aleksander');
     await finishDialogue(page);
@@ -173,7 +257,7 @@ async function playChapter (page) {
     await sleep(300);
     await shot(page, '17-pistas-ligadas');
     await waitFor(page, () => !window.__game.scene.isActive('Overlay'), null, 8000);
-    check('Pistas: as três ligações resolvem o quadro', await flag(page, 'pistas_ligadas'));
+    check('Pistas: as seis ligações resolvem o quadro', await flag(page, 'pistas_ligadas'));
     await finishDialogue(page);
     await teleport(page, 130); await interact(page);
 
@@ -182,7 +266,41 @@ async function playChapter (page) {
     await shot(page, '18-ancoats');
     await teleport(page, 1100); await interact(page); await sleep(900);
     check('Cena 5: vê a fábrica', await flag(page, 'viu_fabrica'));
-    await teleport(page, 1400);
+    await teleport(page, 1300); await interact(page);
+    check('Cena 5: sem falar com o operário, não entra', (await toast(page)).includes('perguntar'), await toast(page));
+    await teleport(page, 760); await interact(page);
+    await finishDialogue(page);
+    check('Cena 5: o operário conta do livro e do vigia', await flag(page, 'falou_operario'));
+    await teleport(page, 1300); await interact(page);
+    // Pátio: o vigia com o lampião
+    await waitLevel(page, 'fabrica_patio');
+    await shot(page, '18b-patio');
+    check('Pátio: o vigia faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'vigia'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1450; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 1150); await sleep(100);
+    await page.keyboard.press('KeyC'); await sleep(900);
+    const cov5 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, busy: s.busy }; });
+    check('Pátio: agachada atrás do carroção, o vigia não vê', cov5.h && !cov5.busy, JSON.stringify(cov5));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2600); await interact(page);
+    // Escritório: comparar o livro de registros
+    await waitLevel(page, 'fabrica_escritorio');
+    await teleport(page, 1050); await interact(page);
+    await waitOverlay(page, 'fatos');
+    await shot(page, '18c-registro');
+    check('Escritório: o livro pede 3 linhas', await ex(page, () => window.__game.scene.getScene('Overlay').data_.facts.filter(f => f.true).length === 3));
+    await ex(page, () => window.__game.scene.getScene('Overlay').solveForTest());
+    await waitOverlay(page, 'closeup');
+    await closeOverlay(page);
+    await finishDialogue(page);
+    check('Escritório: copiou o registro', (await flag(page, 'leu_registro')) && (await flag(page, 'copiou_registro')));
+    await teleport(page, 120); await interact(page);
+    await waitLevel(page, 'fabrica_patio');
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 2600; s.boss.mode = 'walk'; s.boss.target = 0; s.boss.facing = 1; s.suspicion = 0; });
+    await teleport(page, 120); await interact(page);
+    await waitLevel(page, 'ancoats_rua');
+    await teleport(page, 1550);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     check('Cena 5: o ladrãozinho rouba o caderno', !(await has(page, 'caderno')));
     await finishDialogue(page);
@@ -229,25 +347,62 @@ async function playChapter (page) {
     await waitFor(page, () => window.__game.scene.getScene('UI').toast.text.includes('sumiu'), null, 5000);
     await waitFor(page, () => !window.__game.scene.getScene('Exploration').busy, null, 8000);
     check('Perseguição: se ele escapa, recomeça do início', (await px(page)) < 300);
-    // Alcançar
+    // Fim do beco: perto dele, ele sobe a escada e a perseguição segue nos telhados
     await holdKey(page, 'ArrowRight', 300);
-    await place(3600, 3660);
+    await place(3950, 4125);
+    await waitLevel(page, 'ancoats_telhados');
+    check('Perseguição: segue pelos telhados', await flag(page, 'subiu_telhado'));
+    await shot(page, '19b-telhados');
+    await holdKey(page, 'ArrowRight', 300);
+    check('Telhados: o ladrão corre de novo', await ex(page, () => window.__game.scene.getScene('Exploration').chase.running));
+    // Alcançar
+    await place(3200, 3260);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     await shot(page, '20-pego');
     await finishDialogue(page);
     check('Perseguição: pega o ladrão, recupera o caderno e acha o lenço', (await has(page, 'caderno')) && (await has(page, 'lenco_brasao')) && (await flag(page, 'recuperou_caderno')));
-    await teleport(page, 4150); await interact(page);
+    await teleport(page, 3650); await interact(page);
 
     // Cena 6: Victoria Park
     await waitLevel(page, 'victoria_portao');
     await shot(page, '21-victoria');
-    await teleport(page, 1600); await interact(page);
-    check('Cena 6: mordomo barra a entrada', (await toast(page)).includes('mordomo'), await toast(page));
+    await teleport(page, 2080); await interact(page);
+    check('Cena 6: antes, tenta a porta da frente', (await toast(page)).includes('porta da frente'), await toast(page));
     await teleport(page, 1420); await interact(page);
     await finishDialogue(page, [ 0 ]);
-    check('Cena 6: o lenço convence o mordomo', await flag(page, 'entrou_mansao'));
-    await teleport(page, 1600); await interact(page);
+    check('Cena 6: o mordomo não deixa entrar nem com o lenço', (await flag(page, 'mordomo_recusou')) && !(await flag(page, 'entrou_mansao')) && (await has(page, 'lenco_brasao')));
+    await teleport(page, 2080); await interact(page);
+    // Jardim: o guarda do parque
+    await waitLevel(page, 'mansao_jardim');
+    await shot(page, '21b-jardim');
+    check('Jardim: o guarda faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'guarda'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1700; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 1250); await sleep(100);
+    await page.keyboard.press('KeyC'); await sleep(900);
+    const cov6 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, busy: s.busy }; });
+    check('Jardim: agachada atrás da sebe, o guarda não vê', cov6.h && !cov6.busy, JSON.stringify(cov6));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2480); await interact(page);
+    // Cozinha: a cozinheira acha que ela é a criada nova
+    await waitLevel(page, 'mansao_cozinha');
+    await shot(page, '21c-cozinha');
+    await teleport(page, 1760); await interact(page);
+    check('Cozinha: sem a bandeja não sobe', (await toast(page)).includes('governanta'), await toast(page));
+    await teleport(page, 1150); await interact(page);
+    await finishDialogue(page, [ 0 ]);
+    check('Cozinha: a Sra. Pike pede a touca', await flag(page, 'falou_pike'));
+    await teleport(page, 1400); await interact(page);
+    check('Cozinha: a bandeja só com ordem', (await toast(page)).includes('bandeja'), await toast(page));
+    await teleport(page, 480); await interact(page); await sleep(900);
+    check('Cozinha: pegou a touca', await has(page, 'touca'));
+    await teleport(page, 1150); await interact(page);
+    await finishDialogue(page);
+    await teleport(page, 1400); await interact(page); await sleep(900);
+    check('Cozinha: pegou a bandeja de chá', await has(page, 'bandeja_cha'));
+    await teleport(page, 1760); await interact(page);
     await waitLevel(page, 'mansao_biblioteca');
+    check('Biblioteca: deixou a bandeja e entrou na casa', (await flag(page, 'entrou_mansao')) && !(await has(page, 'bandeja_cha')));
     await shot(page, '22-biblioteca');
     await teleport(page, 2060); await interact(page);
     check('Biblioteca: salão fechado antes das pistas', (await toast(page)).includes('segredos'), await toast(page));
@@ -256,17 +411,7 @@ async function playChapter (page) {
     await waitOverlay(page, 'fechadura');
     check('Gaveta: ganha o grampo antes', await has(page, 'grampo'));
     await shot(page, '23-fechadura');
-    // Tenta até 12 vezes (um toque fora da marca só faz o grampo escorregar)
-    for (let i = 0; i < 12 && !(await ex(page, () => window.__game.scene.getScene('Overlay').children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique')))); i++) {
-        const ready = await page.waitForFunction(() => {
-            const o = window.__game.scene.getScene('Overlay');
-            if (o.data_.mode !== 'fechadura' || o.children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique'))) { return 'pronto'; }
-            const d = o.debug; const c = d.zone.x + d.zoneW / 2; return Math.abs(d.marker.x - c) < 14 ? 'marca' : false;
-        }, { polling: 'raf', timeout: 8000 }).then(h => h.jsonValue());
-        if (ready === 'pronto') { break; }
-        await page.keyboard.press('Space');
-        await sleep(150);
-    }
+    await pickLock(page);
     await waitOverlay(page, 'closeup');
     check('Gaveta: três pinos abrem e mostram o documento', (await has(page, 'documento_dartois')) && (await has(page, 'chave_latao')));
     await closeOverlay(page);
@@ -297,16 +442,29 @@ async function playChapter (page) {
     await closeOverlay(page);
     await finishDialogue(page);
     check('Salão: viu o quadro', await flag(page, 'viu_quadro'));
+    await teleport(page, 2280); await interact(page);
+    check('Salão: não sai antes das conversas', (await toast(page)).includes('Ainda não'), await toast(page));
     await teleport(page, 1520); await interact(page);
     await shot(page, '27-edmund');
-    await finishDialogue(page);
-    check('Salão: conhece o Edmund', await flag(page, 'conheceu_edmund'));
+    await finishDialogue(page, [ 1, 1, 0 ]);
+    check('Salão: conhece o Edmund com 3 pontos de confiança', (await flag(page, 'conheceu_edmund')) && (await ex(page, () => window.__game.registry.get('session').state.flags.confianca_edmund === 3)));
     await teleport(page, 1900); await interact(page);
+    check('Salão: com confiança, o Edmund a defende', await ex(page, () => window.__game.scene.getScene('UI').dialogue?.view?.()?.id === 'b_defende' || window.__game.scene.getScene('UI').dialogue?.nodeId === 'b_defende'));
+    await finishDialogue(page);
+    check('Salão: a Beatrice desconfia', await flag(page, 'falou_beatrice'));
+    await teleport(page, 2280); await interact(page);
+    // Hall: sair sem o mordomo ver
+    await waitLevel(page, 'mansao_hall');
+    await shot(page, '27b-hall');
+    check('Hall: o mordomo faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'mordomo'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2220); await interact(page);
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     await finishDialogue(page);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').ending), null, 10000);
     await sleep(300);
     await shot(page, '28-fim-capitulo');
-    check('Beatrice encerra o Capítulo 1', (await ex(page, () => window.__game.registry.get('session').state.flags.cap1_completo === true)) && (await ex(page, () => window.__game.scene.getScene('UI').ending.list[1].text)) === 'Fim do Capítulo 1');
+    check('Sair pela porta da frente encerra o Capítulo 1', (await ex(page, () => window.__game.registry.get('session').state.flags.cap1_completo === true)) && (await ex(page, () => window.__game.scene.getScene('UI').ending.list[1].text)) === 'Fim do Capítulo 1');
 }
 
 // ---------------- Desktop: fluxo completo da cena 1 ----------------
@@ -470,6 +628,8 @@ async function playChapter (page) {
     await waitLevel(page, 'redacao');
     const up = await ex(page, () => window.__game.scene.getScene('Exploration').player.x);
     check('Volta do porão pela porta certa', Math.abs(up - 1580) < 5, 'x=' + up.toFixed(0));
+    const r2 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { on: s.bossRound2, speed: s.boss.speed, wait: s.boss.waitMs, seen: window.__game.registry.get('session').state.flags.viu_ronda2 }; });
+    check('Segunda ronda: o chefe fica mais rápido depois do porão', r2.on && r2.speed > 70 && r2.wait < 2200 && r2.seen === true, JSON.stringify(r2));
 
     // Anne distrai o chefe
     await teleport(page, 1250);
@@ -642,3 +802,17 @@ await browser.close();
 const failed = results.filter(r => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} verificações passaram`);
 process.exit(failed ? 1 : 0);
+
+// Fechadura: aperta Espaço quando o pino passa na marca, até abrir (um toque fora só faz o grampo escorregar)
+async function pickLock(page) {
+    for (let i = 0; i < 16 && !(await ex(page, () => window.__game.scene.getScene('Overlay').children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique')))); i++) {
+        const ready = await page.waitForFunction(() => {
+            const o = window.__game.scene.getScene('Overlay');
+            if (o.data_.mode !== 'fechadura' || o.children.list.some(t => t.type === 'Text' && t.text.startsWith('Clique'))) { return 'pronto'; }
+            const d = o.debug; const c = d.zone.x + d.zoneW / 2; return Math.abs(d.marker.x - c) < 14 ? 'marca' : false;
+        }, { polling: 'raf', timeout: 12000 }).then(h => h.jsonValue());
+        if (ready === 'pronto') { break; }
+        await page.keyboard.press('Space');
+        await sleep(150);
+    }
+}

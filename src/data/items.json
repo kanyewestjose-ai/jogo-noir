@@ -20,7 +20,7 @@
     },
     "carta_lacrada": {
         "name": "Carta lacrada",
-        "description": "Envelope grosso, lacre escuro com o brasão D'Artois. Caiu de uma carruagem em Fleet Street.",
+        "description": "Envelope grosso, lacre escuro com o brasão D'Artois. Caiu do secretário de James D'Artois, perto de Euston.",
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_carta_lacrada"
@@ -82,5 +82,36 @@
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_edicao"
+    },
+    "violetas": {
+        "name": "Maço de violetas",
+        "description": "Violetas da florista de Euston, molhadas de chuva.",
+        "type": "item",
+        "stackable": true
+    },
+    "xelins": {
+        "name": "Dois xelins",
+        "description": "Pagamento da florista por buscar as violetas. Com os pence do avental, dá para um bilhete de terceira classe.",
+        "type": "item",
+        "stackable": false
+    },
+    "cartas_pais": {
+        "name": "Cartas do baú",
+        "description": "Recibos com descontos, o bilhete do médico e a carta do pai à fábrica, de 1893, devolvida sem abrir.",
+        "type": "clue",
+        "stackable": false,
+        "closeup": "closeup_cartas_pais"
+    },
+    "touca": {
+        "name": "Touca de criada",
+        "description": "Touca branca de algodão, do cabide da cozinha dos D'Artois.",
+        "type": "item",
+        "stackable": false
+    },
+    "bandeja_cha": {
+        "name": "Bandeja de chá",
+        "description": "Chá para a biblioteca. A desculpa perfeita para subir.",
+        "type": "item",
+        "stackable": false
     }
 }
