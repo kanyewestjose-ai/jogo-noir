@@ -23,6 +23,13 @@ export function registerLogicTests (data) {
             expect(checkCondition({ any: [ { flag: 'z' }, { item: 'caderno' } ] }, s)).toBe(true);
             expect(checkCondition(undefined, s)).toBe(true);
         });
+        it('flag com mínimo conta pontos (confiança)', () => {
+            const s = createNewState();
+            expect(checkCondition({ flag: 'confianca', min: 2 }, s)).toBe(false);
+            s.flags.confianca = 2;
+            expect(checkCondition({ flag: 'confianca', min: 2 }, s)).toBe(true);
+            expect(checkCondition({ flag: 'confianca', min: 3 }, s)).toBe(false);
+        });
         it('condição desconhecida lança erro', () => {
             expect(() => checkCondition({ banana: 1 }, createNewState())).toThrow();
         });
@@ -242,9 +249,27 @@ export function registerLogicTests (data) {
             s.inventory.remove('caderno'); s.setFlag('subiu_telhado'); talk('ladrao_pego'); s.giveItem('caderno'); s.setFlag('chegou_victoria');
             expect(s.inventory.has('lenco_brasao')).toBe(true);
             expect(s.quests.status('cena5')).toBe('done');
-            s.quests.start('cena6'); talk('mordomo');
-            expect(s.state.flags.entrou_mansao).toBe(true);
-            s.giveItem('documento_dartois'); s.setFlag('carta_montada'); s.setFlag('viu_quadro'); talk('edmund'); talk('beatrice');
+            s.quests.start('cena6');
+            // Mordomo: "só entrego ao patrão" (escolha 1) -> recusa
+            const rm = s.createDialogue('mordomo'); let vm = rm.start(); let gm = 0;
+            while (vm && gm++ < 20) { vm = vm.choices.length ? rm.choose(1) : rm.next(); }
+            expect(s.state.flags.mordomo_recusou).toBe(true);
+            expect(checkCondition(LEVELS.victoria_portao.exits.jardim.requires, s.state)).toBe(true);
+            s.setFlag('entrou_cozinha');
+            talk('pike'); expect(s.state.flags.falou_pike).toBe(true);
+            talk('pike'); expect(s.state.flags.pike_mandou).toBeFalsy();
+            s.giveItem('touca'); talk('pike'); expect(s.state.flags.pike_mandou).toBe(true);
+            s.giveItem('bandeja_cha'); s.setFlag('pegou_bandeja'); s.setFlag('entrou_mansao'); talk('biblioteca_intro');
+            expect(s.inventory.has('bandeja_cha')).toBe(false);
+            s.giveItem('documento_dartois'); s.setFlag('carta_montada'); s.setFlag('viu_quadro');
+            // Edmund: as três respostas sinceras (1, 1, 0) valem 3 pontos de confiança
+            const re = s.createDialogue('edmund'); let ve = re.start(); let ge = 0; const sinceras = [ 1, 1, 0 ];
+            while (ve && ge++ < 30) { ve = ve.choices.length ? re.choose(sinceras.shift()) : re.next(); }
+            expect(s.state.flags.confianca_edmund).toBe(3);
+            const rb = s.createDialogue('beatrice'); expect(rb.start().id).toBe('b_defende');
+            talk('beatrice'); expect(s.state.flags.falou_beatrice).toBe(true);
+            expect(s.state.flags.cap1_fim).toBeFalsy();
+            talk('saida_fim');
             expect(s.quests.status('cena6')).toBe('done');
             expect(s.state.flags.cap1_completo).toBe(true);
         });

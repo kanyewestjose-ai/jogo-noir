@@ -511,7 +511,58 @@ export const LEVELS = {
         ],
         lights: [ { x: 500, y: 260, radius: 340, intensity: 1.6 }, { x: 1100, y: 260, radius: 340, intensity: 1.6 }, { x: 1600, y: 300, radius: 380, intensity: 1.0, flicker: false } ],
         npcs: [ { id: 'mordomo', texture: 'mordomo', x: 1420, dialogue: 'mordomo', flipX: true } ],
-        exits: { mansao: { x: 1600, label: 'Entrar na mansão', to: 'mansao_biblioteca', requires: { flag: 'entrou_mansao' }, lockedText: 'O mordomo não vai me deixar passar assim.' } },
+        // 1905: Victoria Park é um bairro particular, com portões e guardas próprios. O mordomo não deixa entrar;
+        // Geneviève contorna o muro do jardim e entra pela cozinha.
+        exits: { jardim: { x: 2080, label: 'Contornar o muro do jardim', to: 'mansao_jardim', requires: { flag: 'mordomo_recusou' }, lockedText: 'Primeiro, tento pela porta da frente. Com educação.' } },
+        checkpoint: { x: 200 }
+    },
+    mansao_jardim: {
+        name: "Jardim dos D'Artois · Victoria Park",
+        theme: 'street', sky: 'cidade_fabricas', facade: 'fachada_mansao', floor: 'calcada',
+        width: 2700,
+        ambient: 0x585858,
+        weather: { fog: true, rain: true },
+        intro: 'jardim_intro', introFlag: 'viu_jardim',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 2640, w: 60 } ],
+        props: [
+            { id: 'sebe1', texture: 'sebe', x: 650, layer: 'front', cover: 200 },
+            { id: 'sebe2', texture: 'sebe', x: 1250, layer: 'front', cover: 200 },
+            { id: 'estufa', texture: 'vao_porta', x: 1650, layer: 'back', inspect: 'A estufa. Laranjeiras em Manchester, no inverno. Dinheiro faz até isso.' },
+            { id: 'sebe3', texture: 'sebe', x: 2000, layer: 'front', cover: 200 },
+            { id: 'lampiao1', texture: 'lampiao', x: 1000, layer: 'back' },
+            { id: 'porta_cozinha', texture: 'porta_pub', x: 2480, layer: 'back' }
+        ],
+        hideSpots: [ { id: 'estufa', x: 1650 } ],
+        lights: [ { x: 1000, y: 260, radius: 340, intensity: 1.3 }, { x: 2480, y: 300, radius: 300, intensity: 1.4, flicker: false } ],
+        // O guarda particular do parque faz a ronda pelo jardim.
+        boss: {
+            from: 2300, to: 400, waitMs: 2000, speed: 75, texture: 'guarda',
+            caughtText: 'Guarda: "Victoria Park é propriedade particular, moça! Para fora do muro!" Voltei para o começo do jardim.'
+        },
+        exits: { cozinha: { x: 2480, label: 'Entrar pela porta da cozinha', to: 'mansao_cozinha' } },
+        checkpoint: { x: 200 }
+    },
+    mansao_cozinha: {
+        name: "Mansão D'Artois · Cozinha",
+        theme: 'interior', wall: 'parede_casa', floor: 'piso',
+        width: 1900,
+        ambient: 0x606060,
+        weather: { lightning: false },
+        windows: [ { x: 600, w: 160 } ],
+        intro: 'cozinha_intro', introFlag: 'viu_cozinha', enterFlag: 'entrou_cozinha',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 1840, w: 60 } ],
+        props: [
+            { id: 'fogao', texture: 'lareira', x: 900, layer: 'back', inspect: 'O fogão de ferro. Aqui dentro faz mais calor que na minha casa inteira.' },
+            { id: 'bandeja', texture: 'mesa_cha', x: 1400, layer: 'front',
+                use: { label: 'Pegar a bandeja de chá', give: 'bandeja_cha', once: 'pegou_bandeja', requires: { flag: 'pike_mandou' },
+                    lockedText: 'Uma bandeja pronta. Pegar sem ninguém mandar seria pedir para ser expulsa.', doneText: 'A bandeja está comigo.' } }
+        ],
+        pickups: [ { id: 'touca', item: 'touca', x: 480, label: 'Pegar a touca do cabide', texture: 'touca', if: { flag: 'falou_pike' } } ],
+        lights: [ { x: 900, y: 420, radius: 340, intensity: 1.8 }, { x: 1400, y: 320, radius: 300, intensity: 1.2, flicker: false } ],
+        npcs: [ { id: 'pike', texture: 'cozinheira', x: 1150, dialogue: 'pike', flipX: true } ],
+        exits: { biblioteca: { x: 1760, label: 'Levar o chá à biblioteca', to: 'mansao_biblioteca', setFlag: 'entrou_mansao', requires: { item: 'bandeja_cha' }, lockedText: 'Subir sem motivo? A governanta me põe na rua.' } },
         checkpoint: { x: 200 }
     },
     mansao_biblioteca: {
@@ -558,7 +609,34 @@ export const LEVELS = {
             { id: 'edmund', texture: 'edmund', x: 1520, dialogue: 'edmund', flipX: true, if: { flag: 'viu_quadro' } },
             { id: 'beatrice', texture: 'beatrice', x: 1900, dialogue: 'beatrice', flipX: true, if: { flag: 'conheceu_edmund' } }
         ],
-        // Fim do capítulo depois de falar com a Beatrice
+        exits: { hall: { x: 2280, label: 'Ir ao hall de entrada', to: 'mansao_hall', requires: { flag: 'falou_beatrice' }, lockedText: 'Ainda não. Tem gente me olhando.' } },
+        checkpoint: { x: 200 }
+    },
+    // Sair sem o mordomo ver: ele faz a ronda no hall, apagando as velas.
+    mansao_hall: {
+        name: "Mansão D'Artois · Hall de entrada",
+        theme: 'interior', wall: 'parede_mansao', floor: 'piso',
+        width: 2400,
+        ambient: 0x505050,
+        weather: { lightning: true },
+        windows: [ { x: 900, w: 200 } ],
+        intro: 'hall_intro', introFlag: 'viu_hall',
+        spawns: { inicio: { x: 200 } },
+        walls: [ { x: 0, w: 60 }, { x: 2340, w: 60 } ],
+        props: [
+            { id: 'poltrona1', texture: 'poltrona', x: 700, layer: 'front', cover: 170 },
+            { id: 'cortina_hall', texture: 'cortina', x: 1300, layer: 'back' },
+            { id: 'poltrona2', texture: 'poltrona', x: 1750, layer: 'front', cover: 170 },
+            { id: 'porta_frente', texture: 'porta', x: 2220, layer: 'back',
+                use: { label: 'Sair pela porta da frente', after: 'saida_fim' } }
+        ],
+        hideSpots: [ { id: 'cortina_hall', x: 1300 } ],
+        lights: [ { x: 1300, y: 300, radius: 360, intensity: 1.2 }, { x: 2220, y: 320, radius: 300, intensity: 1.0, flicker: false } ],
+        boss: {
+            from: 2100, to: 350, waitMs: 1800, speed: 70, texture: 'mordomo',
+            caughtText: 'Mordomo: "A senhorita ainda aqui? A saída de criados é pelos fundos." Voltei para o começo do hall.'
+        },
+        // Fim do capítulo ao sair pela porta da frente
         endFlag: 'cap1_fim',
         exits: {},
         checkpoint: { x: 200 }

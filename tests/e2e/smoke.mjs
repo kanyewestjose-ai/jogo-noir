@@ -366,13 +366,43 @@ async function playChapter (page) {
     // Cena 6: Victoria Park
     await waitLevel(page, 'victoria_portao');
     await shot(page, '21-victoria');
-    await teleport(page, 1600); await interact(page);
-    check('Cena 6: mordomo barra a entrada', (await toast(page)).includes('mordomo'), await toast(page));
+    await teleport(page, 2080); await interact(page);
+    check('Cena 6: antes, tenta a porta da frente', (await toast(page)).includes('porta da frente'), await toast(page));
     await teleport(page, 1420); await interact(page);
     await finishDialogue(page, [ 0 ]);
-    check('Cena 6: o lenço convence o mordomo', await flag(page, 'entrou_mansao'));
-    await teleport(page, 1600); await interact(page);
+    check('Cena 6: o mordomo não deixa entrar nem com o lenço', (await flag(page, 'mordomo_recusou')) && !(await flag(page, 'entrou_mansao')) && (await has(page, 'lenco_brasao')));
+    await teleport(page, 2080); await interact(page);
+    // Jardim: o guarda do parque
+    await waitLevel(page, 'mansao_jardim');
+    await shot(page, '21b-jardim');
+    check('Jardim: o guarda faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'guarda'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 1700; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 1250); await sleep(100);
+    await page.keyboard.press('KeyC'); await sleep(900);
+    const cov6 = await ex(page, () => { const s = window.__game.scene.getScene('Exploration'); return { h: s.hidden, busy: s.busy }; });
+    check('Jardim: agachada atrás da sebe, o guarda não vê', cov6.h && !cov6.busy, JSON.stringify(cov6));
+    await page.keyboard.press('KeyC'); await sleep(200);
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2480); await interact(page);
+    // Cozinha: a cozinheira acha que ela é a criada nova
+    await waitLevel(page, 'mansao_cozinha');
+    await shot(page, '21c-cozinha');
+    await teleport(page, 1760); await interact(page);
+    check('Cozinha: sem a bandeja não sobe', (await toast(page)).includes('governanta'), await toast(page));
+    await teleport(page, 1150); await interact(page);
+    await finishDialogue(page, [ 0 ]);
+    check('Cozinha: a Sra. Pike pede a touca', await flag(page, 'falou_pike'));
+    await teleport(page, 1400); await interact(page);
+    check('Cozinha: a bandeja só com ordem', (await toast(page)).includes('bandeja'), await toast(page));
+    await teleport(page, 480); await interact(page); await sleep(900);
+    check('Cozinha: pegou a touca', await has(page, 'touca'));
+    await teleport(page, 1150); await interact(page);
+    await finishDialogue(page);
+    await teleport(page, 1400); await interact(page); await sleep(900);
+    check('Cozinha: pegou a bandeja de chá', await has(page, 'bandeja_cha'));
+    await teleport(page, 1760); await interact(page);
     await waitLevel(page, 'mansao_biblioteca');
+    check('Biblioteca: deixou a bandeja e entrou na casa', (await flag(page, 'entrou_mansao')) && !(await has(page, 'bandeja_cha')));
     await shot(page, '22-biblioteca');
     await teleport(page, 2060); await interact(page);
     check('Biblioteca: salão fechado antes das pistas', (await toast(page)).includes('segredos'), await toast(page));
@@ -412,16 +442,29 @@ async function playChapter (page) {
     await closeOverlay(page);
     await finishDialogue(page);
     check('Salão: viu o quadro', await flag(page, 'viu_quadro'));
+    await teleport(page, 2280); await interact(page);
+    check('Salão: não sai antes das conversas', (await toast(page)).includes('Ainda não'), await toast(page));
     await teleport(page, 1520); await interact(page);
     await shot(page, '27-edmund');
-    await finishDialogue(page);
-    check('Salão: conhece o Edmund', await flag(page, 'conheceu_edmund'));
+    await finishDialogue(page, [ 1, 1, 0 ]);
+    check('Salão: conhece o Edmund com 3 pontos de confiança', (await flag(page, 'conheceu_edmund')) && (await ex(page, () => window.__game.registry.get('session').state.flags.confianca_edmund === 3)));
     await teleport(page, 1900); await interact(page);
+    check('Salão: com confiança, o Edmund a defende', await ex(page, () => window.__game.scene.getScene('UI').dialogue?.view?.()?.id === 'b_defende' || window.__game.scene.getScene('UI').dialogue?.nodeId === 'b_defende'));
+    await finishDialogue(page);
+    check('Salão: a Beatrice desconfia', await flag(page, 'falou_beatrice'));
+    await teleport(page, 2280); await interact(page);
+    // Hall: sair sem o mordomo ver
+    await waitLevel(page, 'mansao_hall');
+    await shot(page, '27b-hall');
+    check('Hall: o mordomo faz a ronda', await ex(page, () => window.__game.scene.getScene('Exploration').boss.key === 'mordomo'));
+    await page.evaluate(() => { const s = window.__game.scene.getScene('Exploration'); s.boss.x = 400; s.boss.mode = 'walk'; s.boss.target = 1; s.boss.facing = -1; s.suspicion = 0; });
+    await teleport(page, 2220); await interact(page);
+    await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').dialogue), null, 8000);
     await finishDialogue(page);
     await waitFor(page, () => Boolean(window.__game.scene.getScene('UI').ending), null, 10000);
     await sleep(300);
     await shot(page, '28-fim-capitulo');
-    check('Beatrice encerra o Capítulo 1', (await ex(page, () => window.__game.registry.get('session').state.flags.cap1_completo === true)) && (await ex(page, () => window.__game.scene.getScene('UI').ending.list[1].text)) === 'Fim do Capítulo 1');
+    check('Sair pela porta da frente encerra o Capítulo 1', (await ex(page, () => window.__game.registry.get('session').state.flags.cap1_completo === true)) && (await ex(page, () => window.__game.scene.getScene('UI').ending.list[1].text)) === 'Fim do Capítulo 1');
 }
 
 // ---------------- Desktop: fluxo completo da cena 1 ----------------

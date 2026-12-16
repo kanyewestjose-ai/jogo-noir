@@ -101,5 +101,17 @@
         "type": "clue",
         "stackable": false,
         "closeup": "closeup_cartas_pais"
+    },
+    "touca": {
+        "name": "Touca de criada",
+        "description": "Touca branca de algodão, do cabide da cozinha dos D'Artois.",
+        "type": "item",
+        "stackable": false
+    },
+    "bandeja_cha": {
+        "name": "Bandeja de chá",
+        "description": "Chá para a biblioteca. A desculpa perfeita para subir.",
+        "type": "item",
+        "stackable": false
     }
 }

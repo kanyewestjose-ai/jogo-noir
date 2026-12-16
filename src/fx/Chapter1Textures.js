@@ -20,6 +20,8 @@ const PEOPLE = {
     fiscal: { kind: 'man', coat: '#141414', hair: '#2a2a2a', hat: 'cap', hatColor: '#0c0c0c', mustache: true },
     informante: { kind: 'man', coat: '#2a2a2a', hair: '#8a8a8a', hat: 'bowler', mustache: true },
     tipografo: { kind: 'man', coat: '#6a6a6a', hair: '#bdbdbd', hat: 'cap', hatColor: '#3a3a3a', mustache: true },
+    guarda: { kind: 'man', coat: '#101010', hair: '#3a3a3a', hat: 'bowler', hatColor: '#0a0a0a', mustache: true },
+    cozinheira: { kind: 'woman', blouse: '#8a8a8a', skirt: '#2c2c2c', hair: '#6a6a6a', bun: true, apron: true },
     vigia: { kind: 'man', coat: '#202020', hair: '#5a5a5a', hat: 'bowler', mustache: true },
     vendedora: { kind: 'woman', blouse: '#9a9a9a', skirt: '#303030', hair: '#222222', bun: true, apron: true }
 };
@@ -317,6 +319,18 @@ function props (scene) {
         ctx.fillStyle = grey(22); ctx.beginPath(); ctx.moveTo(10, h - 8); ctx.lineTo(40, 20); ctx.lineTo(w - 40, 20); ctx.lineTo(w - 10, h - 8); ctx.fill();
         ctx.fillStyle = grey(190, 0.35); ctx.beginPath(); ctx.moveTo(26, h - 14); ctx.lineTo(48, 28); ctx.lineTo(w - 48, 28); ctx.lineTo(w - 26, h - 14); ctx.fill();
         ctx.strokeStyle = grey(16); ctx.lineWidth = 4; for (let x = 60; x < w - 40; x += 34) { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, h - 12); ctx.stroke(); }
+    });
+    // Sebe aparada do jardim (esconde quem passa agachada)
+    canvas(scene, 'sebe', 230, 150, (ctx, w, h) => {
+        const r = rng(55);
+        ctx.fillStyle = grey(0, 0.5); ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = grey(22); ctx.fillRect(6, 24, w - 12, h - 30);
+        for (let i = 0; i < 160; i++) { ctx.fillStyle = grey(28 + Math.floor(r() * 30)); ellipse(ctx, 10 + r() * (w - 20), 24 + r() * (h - 40), 6 + r() * 6, 4 + r() * 4, grey(30 + Math.floor(r() * 30))); }
+        ctx.fillStyle = grey(190, 0.25); ctx.fillRect(10, 22, w - 20, 4); // luz da lua no topo
+    });
+    canvas(scene, 'touca', 60, 40, (ctx, w, h) => {
+        ellipse(ctx, w / 2, h / 2 + 4, 26, 14, grey(225));
+        ctx.strokeStyle = grey(150); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 20, Math.PI, 0); ctx.stroke();
     });
     canvas(scene, 'varal', 300, 420, (ctx, w) => {
         ctx.fillStyle = grey(14); ctx.fillRect(10, 0, 8, 420); ctx.fillRect(w - 18, 0, 8, 420);

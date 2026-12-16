@@ -433,6 +433,20 @@
         }
     },
     "mordomo": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "mordomo_recusou"
+                },
+                "node": "depois"
+            },
+            {
+                "if": {
+                    "flag": "falou_mordomo"
+                },
+                "node": "escolha"
+            }
+        ],
         "start": "n0",
         "nodes": {
             "n0": {
@@ -460,11 +474,8 @@
                         }
                     },
                     {
-                        "text": "Mostrar a carta lacrada",
-                        "next": "carta",
-                        "if": {
-                            "item": "carta_lacrada"
-                        }
+                        "text": "Dizer que só entrega ao patrão",
+                        "next": "patrao"
                     },
                     {
                         "text": "Ir embora",
@@ -474,50 +485,46 @@
             },
             "lenco": {
                 "speaker": "Mordomo",
-                "text": "Isto é do patrão... Muito bem. Espere na biblioteca. E não toque em nada.",
-                "set": {
-                    "entrou_mansao": true
-                },
-                "next": null
+                "text": "Isto é do jovem senhor. Deixe comigo, e boa noite.",
+                "next": "lenco2"
             },
-            "carta": {
-                "speaker": "Mordomo",
-                "text": "O lacre da família. Entre, e espere na biblioteca. Não toque em nada.",
-                "set": {
-                    "entrou_mansao": true
-                },
-                "next": null
+            "lenco2": {
+                "speaker": "Geneviève",
+                "text": "Prefiro entregar em mãos.",
+                "next": "fecha"
             },
-            "dentro": {
+            "patrao": {
                 "speaker": "Mordomo",
-                "text": "A biblioteca é pelo portão, senhorita.",
+                "text": "O patrão não recebe moças de avental pela porta da frente.",
+                "next": "fecha"
+            },
+            "fecha": {
+                "speaker": "Mordomo",
+                "text": "Então a senhorita vai esperar na rua. Os guardas do parque fecham os portões às dez.",
+                "next": null,
+                "set": {
+                    "mordomo_recusou": true
+                }
+            },
+            "depois": {
+                "speaker": "Mordomo",
+                "text": "Boa noite, senhorita.",
                 "next": null
             }
-        },
-        "entries": [
-            {
-                "if": {
-                    "flag": "entrou_mansao"
-                },
-                "node": "dentro"
-            },
-            {
-                "if": {
-                    "flag": "falou_mordomo"
-                },
-                "node": "escolha"
-            }
-        ]
+        }
     },
     "biblioteca_intro": {
         "start": "n0",
         "nodes": {
             "n0": {
                 "speaker": "Geneviève",
-                "text": "\"Não toque em nada.\" Claro.",
+                "text": "Deixo a bandeja aqui. \"Não fale com ninguém lá em cima.\" Ótimo: não tem ninguém.",
                 "next": null,
                 "set": {
                     "viu_biblioteca": true
+                },
+                "take": {
+                    "bandeja_cha": 1
                 }
             }
         }
@@ -571,21 +578,97 @@
         }
     },
     "edmund": {
-        "start": "n0",
+        "start": "e0",
         "nodes": {
-            "n0": {
+            "e0": {
                 "speaker": "Edmund",
-                "text": "Não costumo encontrar desconhecidas olhando para o quadro da minha família.",
-                "next": "n1"
+                "text": "Não costumo encontrar criadas olhando para o quadro da minha família. Muito menos uma que eu nunca vi.",
+                "next": "e1"
             },
-            "n1": {
-                "speaker": "Geneviève",
-                "text": "Geneviève. Vim devolver um lenço.",
-                "next": "n2"
-            },
-            "n2": {
+            "e1": {
                 "speaker": "Edmund",
-                "text": "Edmund D'Artois. Fique o tempo que quiser diante dele. Poucos olham de verdade.",
+                "text": "Quem é a senhorita?",
+                "choices": [
+                    {
+                        "text": "\"Sou nova. Vim da agência.\"",
+                        "next": "e1_mentira"
+                    },
+                    {
+                        "text": "\"Geneviève Rousseau. Não sou criada. Vim devolver o seu lenço.\"",
+                        "next": "e1_verdade"
+                    }
+                ]
+            },
+            "e1_mentira": {
+                "speaker": "Edmund",
+                "text": "A agência só manda moças às segundas-feiras. Mas vamos fingir que é segunda.",
+                "next": "e2"
+            },
+            "e1_verdade": {
+                "speaker": "Edmund",
+                "text": "Meu lenço... Perdi no portão, há dois dias. Obrigado, senhorita Rousseau. Edmund D'Artois.",
+                "next": "e2",
+                "add": {
+                    "confianca_edmund": 1
+                }
+            },
+            "e2": {
+                "speaker": "Edmund",
+                "text": "Por que olhava tanto para o quadro?",
+                "choices": [
+                    {
+                        "text": "\"Pela pintura. É bonita.\"",
+                        "next": "e2_evita"
+                    },
+                    {
+                        "text": "\"Pelo senhor James D'Artois. Quero entender quem ele é.\"",
+                        "next": "e2_verdade"
+                    }
+                ]
+            },
+            "e2_evita": {
+                "speaker": "Edmund",
+                "text": "Bonita. É a primeira vez que alguém diz isso dela.",
+                "next": "e3"
+            },
+            "e2_verdade": {
+                "speaker": "Edmund",
+                "text": "Muita gente quer. Poucos têm coragem de dizer, dentro desta casa.",
+                "next": "e3",
+                "add": {
+                    "confianca_edmund": 1
+                }
+            },
+            "e3": {
+                "speaker": "Edmund",
+                "text": "Esta família guarda mais pó do que segredos, senhorita. Ou é o que dizem.",
+                "choices": [
+                    {
+                        "text": "\"Meus pais morreram de tanto respirar a fábrica de alúmen de vocês.\"",
+                        "next": "e3_verdade"
+                    },
+                    {
+                        "text": "\"Eu não sei nada sobre isso.\"",
+                        "next": "e3_evita"
+                    }
+                ]
+            },
+            "e3_verdade": {
+                "speaker": "Edmund",
+                "text": "Eu... não sabia. Ninguém nesta casa fala da fábrica. Nem comigo.",
+                "next": "e4",
+                "add": {
+                    "confianca_edmund": 1
+                }
+            },
+            "e3_evita": {
+                "speaker": "Edmund",
+                "text": "Claro que não. Ninguém sabe de nada, aqui.",
+                "next": "e4"
+            },
+            "e4": {
+                "speaker": "Edmund",
+                "text": "Fui trazido para esta casa ainda pequeno. Às vezes também me sinto uma visita.",
                 "next": null,
                 "set": {
                     "conheceu_edmund": true
@@ -594,29 +677,58 @@
         }
     },
     "beatrice": {
-        "start": "n0",
+        "entries": [
+            {
+                "if": {
+                    "flag": "confianca_edmund",
+                    "min": 2
+                },
+                "node": "b_defende"
+            }
+        ],
+        "start": "b0",
         "nodes": {
-            "n0": {
+            "b0": {
                 "speaker": "Beatrice",
                 "text": "Edmund, você traz qualquer pessoa para o salão agora?",
-                "next": "n1"
+                "next": "b1"
             },
-            "n1": {
+            "b1": {
                 "speaker": "Edmund",
-                "text": "Beatrice, minha prima. Ela é sempre assim, não se preocupe.",
-                "next": "n2"
+                "text": "Beatrice, minha prima. Ela é sempre assim.",
+                "next": "b2"
             },
-            "n2": {
+            "b2": {
                 "speaker": "Beatrice",
-                "text": "Uma moça de avental na casa dos D'Artois. Que curioso.",
-                "next": "n3"
+                "text": "Uma moça de avental na casa dos D'Artois. Que curioso. Vou perguntar à Sra. Christen de onde você saiu.",
+                "next": "fim"
             },
-            "n3": {
+            "b_defende": {
+                "speaker": "Beatrice",
+                "text": "Edmund, você traz qualquer pessoa para o salão agora?",
+                "next": "bd1"
+            },
+            "bd1": {
+                "speaker": "Edmund",
+                "text": "A senhorita Rousseau é minha convidada, Beatrice. Seja gentil, pelo menos uma vez.",
+                "next": "bd2"
+            },
+            "bd2": {
+                "speaker": "Beatrice",
+                "text": "Convidada. De avental. Que curioso. Eu vou lembrar do seu rosto, senhorita Rousseau.",
+                "next": "fim"
+            },
+            "fim": {
                 "speaker": "Geneviève",
                 "text": "Já estou de saída. Boa noite.",
+                "next": "fim2"
+            },
+            "fim2": {
+                "speaker": "Geneviève",
+                "text": "(Pela porta da frente, antes que o mordomo me veja. E antes que essa moça chame a governanta.)",
                 "next": null,
                 "set": {
-                    "cap1_fim": true
+                    "falou_beatrice": true
                 }
             }
         }
@@ -1123,6 +1235,151 @@
                 "speaker": "Geneviève",
                 "text": "Os telhados! Pule as chaminés e as claraboias, e abaixe nos varais. Não posso perder esse menino.",
                 "next": null
+            }
+        }
+    },
+    "jardim_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "O muro do jardim tem uma falha atrás da hera. Lá no fundo, a luz da cozinha. E um guarda do parque fazendo a ronda.",
+                "next": null
+            }
+        }
+    },
+    "cozinha_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "Panelas de cobre, cheiro de pão. Ninguém olha duas vezes para uma moça de avental numa cozinha.",
+                "next": null
+            }
+        }
+    },
+    "pike": {
+        "entries": [
+            {
+                "if": {
+                    "flag": "pike_mandou"
+                },
+                "node": "depois"
+            },
+            {
+                "if": {
+                    "all": [
+                        {
+                            "flag": "falou_pike"
+                        },
+                        {
+                            "item": "touca"
+                        }
+                    ]
+                },
+                "node": "touca_ok"
+            },
+            {
+                "if": {
+                    "flag": "falou_pike"
+                },
+                "node": "sem_touca"
+            }
+        ],
+        "start": "p0",
+        "nodes": {
+            "p0": {
+                "speaker": "Sra. Pike",
+                "text": "Até que enfim! Você é a moça da agência? Está duas horas atrasada!",
+                "next": "p1"
+            },
+            "p1": {
+                "speaker": "Geneviève",
+                "text": "(Ela acha que eu sou a criada nova.)",
+                "choices": [
+                    {
+                        "text": "\"Sou eu, sim senhora. Perdão.\"",
+                        "next": "mentira"
+                    },
+                    {
+                        "text": "\"Não. Vim falar com alguém da família.\"",
+                        "next": "verdade"
+                    }
+                ]
+            },
+            "mentira": {
+                "speaker": "Sra. Pike",
+                "text": "Hum. Pelo menos é educada. Sou a Sra. Pike, a cozinheira.",
+                "next": "ordem"
+            },
+            "verdade": {
+                "speaker": "Sra. Pike",
+                "text": "Com a família? Pela cozinha? Menina, ou você trabalha ou você some. Hoje eu preciso de mãos.",
+                "next": "ordem"
+            },
+            "ordem": {
+                "speaker": "Sra. Pike",
+                "text": "Ponha uma touca, que a governanta, a Sra. Christen, não perdoa cabeça descoberta. Tem uma no cabide da entrada.",
+                "next": "ordem2"
+            },
+            "ordem2": {
+                "speaker": "Sra. Pike",
+                "text": "Depois me pergunte o que fazer.",
+                "next": null,
+                "set": {
+                    "falou_pike": true
+                }
+            },
+            "sem_touca": {
+                "speaker": "Sra. Pike",
+                "text": "A touca, menina! No cabide da entrada.",
+                "next": null
+            },
+            "touca_ok": {
+                "speaker": "Sra. Pike",
+                "text": "Agora sim, parece gente da casa. Leve a bandeja de chá à biblioteca e deixe na mesa. O patrão chega tarde.",
+                "next": "touca2"
+            },
+            "touca2": {
+                "speaker": "Sra. Pike",
+                "text": "E não fale com ninguém lá em cima. Ninguém.",
+                "next": null,
+                "set": {
+                    "pike_mandou": true
+                }
+            },
+            "depois": {
+                "speaker": "Sra. Pike",
+                "text": "O chá esfria, menina! Biblioteca!",
+                "next": null
+            }
+        }
+    },
+    "hall_intro": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "O mordomo, apagando as velas. Se ele me vê saindo pela frente, nunca mais entro nesta casa.",
+                "next": null
+            }
+        }
+    },
+    "saida_fim": {
+        "start": "n0",
+        "nodes": {
+            "n0": {
+                "speaker": "Geneviève",
+                "text": "A chuva de Manchester. Nunca pareceu tão boa.",
+                "next": "n1"
+            },
+            "n1": {
+                "speaker": "Geneviève",
+                "text": "Edmund D'Artois. Ainda não sei se ele é parte do problema ou da resposta.",
+                "next": null,
+                "set": {
+                    "cap1_fim": true
+                }
             }
         }
     }

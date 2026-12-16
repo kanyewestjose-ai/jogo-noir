@@ -234,10 +234,24 @@
         "title": "Capítulo 1 · Victoria Park",
         "objectives": [
             {
-                "id": "entrar",
-                "text": "Convença o mordomo a deixar você entrar",
+                "id": "portao",
+                "text": "Tente entrar pelo portão da mansão",
                 "done": {
-                    "flag": "entrou_mansao"
+                    "flag": "mordomo_recusou"
+                }
+            },
+            {
+                "id": "jardim",
+                "text": "Atravesse o jardim sem o guarda ver",
+                "done": {
+                    "flag": "entrou_cozinha"
+                }
+            },
+            {
+                "id": "cozinha",
+                "text": "Ganhe um motivo para subir: fale com a cozinheira",
+                "done": {
+                    "flag": "pegou_bandeja"
                 }
             },
             {
@@ -271,6 +285,13 @@
             {
                 "id": "beatrice",
                 "text": "Fale com a moça de chapéu",
+                "done": {
+                    "flag": "falou_beatrice"
+                }
+            },
+            {
+                "id": "sair",
+                "text": "Saia pela porta da frente sem o mordomo ver",
                 "done": {
                     "flag": "cap1_fim"
                 }
